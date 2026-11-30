@@ -9,7 +9,7 @@ hero:
   text: Windows向けオープンソース多機能ツールボックス
   tagline: 高度なランチャー、祈願記録の出力、リアルタイムノートなど、PCプレイヤーの体験を全面的に向上させます。
   image:
-    src: https://snaphutaorp.org/logo.png
+    src: /assets/logo.png
     alt: Snap Hutao Remastered
   actions:
     - theme: brand

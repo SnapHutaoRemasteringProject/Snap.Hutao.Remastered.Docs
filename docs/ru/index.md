@@ -9,7 +9,7 @@ hero:
   text: Открытый многофункциональный инструментарий для Windows
   tagline: Продвинутый лаунчер, экспорт истории молитв, заметки в реальном времени и многое другое для игроков на ПК.
   image:
-    src: https://snaphutaorp.org/logo.png
+    src: /assets/logo.png
     alt: Snap Hutao Remastered
   actions:
     - theme: brand

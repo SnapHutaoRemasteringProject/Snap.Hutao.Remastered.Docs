@@ -9,7 +9,7 @@ hero:
   text: Open-source multifunctional toolkit for Windows platform
   tagline: The program is based on the secondary development of Hutao Toolbox, including advanced launcher, wish record export, real-time notes and other functions, comprehensively improving the gaming experience for desktop players. The documentation is universal for the Hutao project, include any branch!
   image:
-    src: https://snaphutaorp.org/logo.png
+    src: /assets/logo.png
     alt: Snap Hutao Remastered
   actions:
     - theme: brand
