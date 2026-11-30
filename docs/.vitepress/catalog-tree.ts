@@ -80,6 +80,42 @@ export const catalogTrees = {
           "title": "胡桃开放平台",
           "path": "zh/development/platform"
         },
+        "PluginSDK2-API": {
+          "title": "SDK 2.0 API 参考",
+          "path": "zh/development/PluginSDK2-API"
+        },
+        "PluginSDK2-Architecture": {
+          "title": "SDK 2.0 架构与开发模型",
+          "path": "zh/development/PluginSDK2-Architecture"
+        },
+        "PluginSDK2-Authoring": {
+          "title": "SDK 2.0：C# First 业务服务 Authoring（Native AOT 优先）",
+          "path": "zh/development/PluginSDK2-Authoring"
+        },
+        "PluginSDK2-EngineeringNotes": {
+          "title": "SDK 2.0 开发技术记录（Engineering Notes）",
+          "path": "zh/development/PluginSDK2-EngineeringNotes"
+        },
+        "PluginSDK2-GettingStarted": {
+          "title": "Snap Hutao Plugin SDK 2.0：开发者上手",
+          "path": "zh/development/PluginSDK2-GettingStarted"
+        },
+        "PluginSDK2-Migration": {
+          "title": "从 Plugin SDK 1.0 迁移到 2.0",
+          "path": "zh/development/PluginSDK2-Migration"
+        },
+        "PluginSDK2-Packages": {
+          "title": "SDK 2.0 包格式与宿主运行行为",
+          "path": "zh/development/PluginSDK2-Packages"
+        },
+        "PluginSDK2-Testing": {
+          "title": "SDK 2.0 验收、故障排查和 v1 迁移",
+          "path": "zh/development/PluginSDK2-Testing"
+        },
+        "PluginSDK2-Xaml": {
+          "title": "插件 XAML 开发指南：loose XAML、Binding、XBF 与 PRI",
+          "path": "zh/development/PluginSDK2-Xaml"
+        },
         "symposium1": {
           "title": "第一期开发组座谈会",
           "path": "zh/development/symposium1"
@@ -319,6 +355,42 @@ export const catalogTrees = {
         "platform": {
           "title": "Snap Hutao Remastered Open Platform",
           "path": "en/development/platform"
+        },
+        "PluginSDK2-API": {
+          "title": "SDK 2.0 API Reference",
+          "path": "en/development/PluginSDK2-API"
+        },
+        "PluginSDK2-Architecture": {
+          "title": "SDK 2.0 Architecture and Development Model",
+          "path": "en/development/PluginSDK2-Architecture"
+        },
+        "PluginSDK2-Authoring": {
+          "title": "SDK 2.0: C# First Business-Service Authoring (Native AOT First)",
+          "path": "en/development/PluginSDK2-Authoring"
+        },
+        "PluginSDK2-EngineeringNotes": {
+          "title": "SDK 2.0 Engineering Notes",
+          "path": "en/development/PluginSDK2-EngineeringNotes"
+        },
+        "PluginSDK2-GettingStarted": {
+          "title": "Snap Hutao Plugin SDK 2.0: Getting Started",
+          "path": "en/development/PluginSDK2-GettingStarted"
+        },
+        "PluginSDK2-Migration": {
+          "title": "Migrate from Plugin SDK 1.0 to 2.0",
+          "path": "en/development/PluginSDK2-Migration"
+        },
+        "PluginSDK2-Packages": {
+          "title": "SDK 2.0 Package Format and Host Runtime Behavior",
+          "path": "en/development/PluginSDK2-Packages"
+        },
+        "PluginSDK2-Testing": {
+          "title": "SDK 2.0 Verification, Troubleshooting, and v1 Migration",
+          "path": "en/development/PluginSDK2-Testing"
+        },
+        "PluginSDK2-Xaml": {
+          "title": "Plugin XAML Development Guide: Loose XAML, Binding, XBF, and PRI",
+          "path": "en/development/PluginSDK2-Xaml"
         },
         "symposium1": {
           "title": "First Developer Symposium",
@@ -568,6 +640,42 @@ export const catalogTrees = {
           "title": "Открытая платформа Snap Hutao",
           "path": "ru/development/platform"
         },
+        "PluginSDK2-API": {
+          "title": "Справочник API SDK 2.0",
+          "path": "ru/development/PluginSDK2-API"
+        },
+        "PluginSDK2-Architecture": {
+          "title": "Архитектура SDK 2.0 и модель разработки",
+          "path": "ru/development/PluginSDK2-Architecture"
+        },
+        "PluginSDK2-Authoring": {
+          "title": "SDK 2.0: Authoring бизнес-сервисов по модели C# First (приоритет Native AOT)",
+          "path": "ru/development/PluginSDK2-Authoring"
+        },
+        "PluginSDK2-EngineeringNotes": {
+          "title": "Engineering Notes SDK 2.0",
+          "path": "ru/development/PluginSDK2-EngineeringNotes"
+        },
+        "PluginSDK2-GettingStarted": {
+          "title": "Snap Hutao Plugin SDK 2.0: начало работы",
+          "path": "ru/development/PluginSDK2-GettingStarted"
+        },
+        "PluginSDK2-Migration": {
+          "title": "Миграция с Plugin SDK 1.0 на 2.0",
+          "path": "ru/development/PluginSDK2-Migration"
+        },
+        "PluginSDK2-Packages": {
+          "title": "Формат package SDK 2.0 и поведение runtime host",
+          "path": "ru/development/PluginSDK2-Packages"
+        },
+        "PluginSDK2-Testing": {
+          "title": "Проверка SDK 2.0, troubleshooting и миграция v1",
+          "path": "ru/development/PluginSDK2-Testing"
+        },
+        "PluginSDK2-Xaml": {
+          "title": "Руководство по разработке plugin XAML: loose XAML, Binding, XBF и PRI",
+          "path": "ru/development/PluginSDK2-Xaml"
+        },
         "symposium1": {
           "title": "第一期开发组座谈会",
           "path": "ru/development/symposium1"
@@ -815,6 +923,42 @@ export const catalogTrees = {
         "platform": {
           "title": "Platform Terbuka Snap Hutao",
           "path": "id/development/platform"
+        },
+        "PluginSDK2-API": {
+          "title": "Referensi API SDK 2.0",
+          "path": "id/development/PluginSDK2-API"
+        },
+        "PluginSDK2-Architecture": {
+          "title": "Arsitektur dan Model Pengembangan SDK 2.0",
+          "path": "id/development/PluginSDK2-Architecture"
+        },
+        "PluginSDK2-Authoring": {
+          "title": "SDK 2.0: Authoring Layanan Bisnis C# First (Native AOT Diutamakan)",
+          "path": "id/development/PluginSDK2-Authoring"
+        },
+        "PluginSDK2-EngineeringNotes": {
+          "title": "Catatan Engineering SDK 2.0",
+          "path": "id/development/PluginSDK2-EngineeringNotes"
+        },
+        "PluginSDK2-GettingStarted": {
+          "title": "Snap Hutao Plugin SDK 2.0: Panduan Memulai",
+          "path": "id/development/PluginSDK2-GettingStarted"
+        },
+        "PluginSDK2-Migration": {
+          "title": "Migrasi dari Plugin SDK 1.0 ke 2.0",
+          "path": "id/development/PluginSDK2-Migration"
+        },
+        "PluginSDK2-Packages": {
+          "title": "Format Paket SDK 2.0 dan Perilaku Runtime Host",
+          "path": "id/development/PluginSDK2-Packages"
+        },
+        "PluginSDK2-Testing": {
+          "title": "Verifikasi SDK 2.0, Troubleshooting, dan Migrasi v1",
+          "path": "id/development/PluginSDK2-Testing"
+        },
+        "PluginSDK2-Xaml": {
+          "title": "Panduan Pengembangan Plugin XAML: Loose XAML, Binding, XBF, dan PRI",
+          "path": "id/development/PluginSDK2-Xaml"
         },
         "symposium1": {
           "title": "Simposium Grup Pengembang Periode Pertama",
@@ -1064,6 +1208,42 @@ export const catalogTrees = {
           "title": "Snap Hutao オープン プラットフォーム",
           "path": "jp/development/platform"
         },
+        "PluginSDK2-API": {
+          "title": "SDK 2.0 API リファレンス",
+          "path": "jp/development/PluginSDK2-API"
+        },
+        "PluginSDK2-Architecture": {
+          "title": "SDK 2.0 アーキテクチャと開発モデル",
+          "path": "jp/development/PluginSDK2-Architecture"
+        },
+        "PluginSDK2-Authoring": {
+          "title": "SDK 2.0: C# First business service の Authoring（Native AOT 優先）",
+          "path": "jp/development/PluginSDK2-Authoring"
+        },
+        "PluginSDK2-EngineeringNotes": {
+          "title": "SDK 2.0 Engineering Notes",
+          "path": "jp/development/PluginSDK2-EngineeringNotes"
+        },
+        "PluginSDK2-GettingStarted": {
+          "title": "Snap Hutao Plugin SDK 2.0: はじめに",
+          "path": "jp/development/PluginSDK2-GettingStarted"
+        },
+        "PluginSDK2-Migration": {
+          "title": "Plugin SDK 1.0 から 2.0 への移行",
+          "path": "jp/development/PluginSDK2-Migration"
+        },
+        "PluginSDK2-Packages": {
+          "title": "SDK 2.0 package format と host runtime の動作",
+          "path": "jp/development/PluginSDK2-Packages"
+        },
+        "PluginSDK2-Testing": {
+          "title": "SDK 2.0 検証、トラブルシューティング、v1 移行",
+          "path": "jp/development/PluginSDK2-Testing"
+        },
+        "PluginSDK2-Xaml": {
+          "title": "Plugin XAML 開発ガイド: loose XAML、Binding、XBF、PRI",
+          "path": "jp/development/PluginSDK2-Xaml"
+        },
         "symposium1": {
           "title": "第一回開発チーム座談会",
           "path": "jp/development/symposium1"
@@ -1307,6 +1487,42 @@ export const catalogTrees = {
         "platform": {
           "title": "胡桃開放平臺",
           "path": "tw/development/platform"
+        },
+        "PluginSDK2-API": {
+          "title": "SDK 2.0 API 參考",
+          "path": "tw/development/PluginSDK2-API"
+        },
+        "PluginSDK2-Architecture": {
+          "title": "SDK 2.0 架構與開發模型",
+          "path": "tw/development/PluginSDK2-Architecture"
+        },
+        "PluginSDK2-Authoring": {
+          "title": "SDK 2.0：C# First 業務服務 Authoring（優先支援 Native AOT）",
+          "path": "tw/development/PluginSDK2-Authoring"
+        },
+        "PluginSDK2-EngineeringNotes": {
+          "title": "SDK 2.0 工程筆記（Engineering Notes）",
+          "path": "tw/development/PluginSDK2-EngineeringNotes"
+        },
+        "PluginSDK2-GettingStarted": {
+          "title": "Snap Hutao Plugin SDK 2.0：快速入門",
+          "path": "tw/development/PluginSDK2-GettingStarted"
+        },
+        "PluginSDK2-Migration": {
+          "title": "從 Plugin SDK 1.0 遷移至 2.0",
+          "path": "tw/development/PluginSDK2-Migration"
+        },
+        "PluginSDK2-Packages": {
+          "title": "SDK 2.0 套件格式與主機執行行為",
+          "path": "tw/development/PluginSDK2-Packages"
+        },
+        "PluginSDK2-Testing": {
+          "title": "SDK 2.0 驗收、疑難排解與 v1 遷移",
+          "path": "tw/development/PluginSDK2-Testing"
+        },
+        "PluginSDK2-Xaml": {
+          "title": "外掛 XAML 開發指南：loose XAML、Binding、XBF 與 PRI",
+          "path": "tw/development/PluginSDK2-Xaml"
         },
         "symposium1": {
           "title": "第一期開發組座談會",
