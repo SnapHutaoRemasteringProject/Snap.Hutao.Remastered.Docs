@@ -15,7 +15,7 @@ Old-version baseline: [2.0.2 TestPlugin](https://github.com/SnapHutaoRemastering
 | Reflection to find MainView and insert NavigationViewItem | RegisterView + RegisterNavigationItem | Production navigation integrated; Windows regression test pending |
 | PluginScopedPage + .hxaml + XamlReader.Load | PluginView + LoadXaml / ParseXaml | Equivalent behavior implemented |
 | Binding, ViewModel, ICommand | Plugin-owned ViewModel + AOT-generated property metadata | Complete test example; AOT regression pending |
-| int/bool/string settings | Context.Settings.Register + PluginSetting<T> | Storage compatible for same ID, name, and type |
+| int/bool/string settings | Context.Settings.Register + `PluginSetting<T>` | Storage compatible for same ID, name, and type |
 | IMessenger / InfoBarMessage | Context.Notify | Implemented |
 | ITaskContext | CaptureDispatcher + InvokeAsync / RunOnUiAsync | Implemented; repeated await regression pending |
 | inject/ directory | Explicit manifest gameLibraries and game-libraries capability | Existing Island launch path restored; actual game compatibility unverified |
@@ -213,7 +213,7 @@ public override void OnEnable()
 }
 ```
 
-Add commands, settings, and notifications to manifest capabilities. Async commands run through the SDK adapter. For an ordinary UI Click callback, explicitly call Context.RunOnUiAsync(Func<Task>) instead of using the host's ITaskContext. Capture the dispatcher on UI before starting background work; on the worker, process ordinary data only and use dispatcher.InvokeAsync to return to UI. See API and Engineering Notes E14.
+Add commands, settings, and notifications to manifest capabilities. Async commands run through the SDK adapter. For an ordinary UI Click callback, explicitly call `Context.RunOnUiAsync(Func<Task>)` instead of using the host's ITaskContext. Capture the dispatcher on UI before starting background work; on the worker, process ordinary data only and use dispatcher.InvokeAsync to return to UI. See API and Engineering Notes E14.
 
 ## 7. Existing game-DLL extensions
 
@@ -223,6 +223,6 @@ For an existing game extension, use the declaration format in [Package Format](P
 
 ## 8. Create a new package, install it, and verify
 
-Follow [Getting Started](PluginSDK2-GettingStarted.md) to build or obtain an SDK distribution. After VS Build/Publish, run the template's Pack-Plugin.ps1 and inspect the `.hutao` output. In the production application, uninstall the old plugin (retain data under Plugins/<id>), then install the new package with the same ID and confirm its source and hash. Test, in order: enable, navigation item appears, view opens, command runs, settings read/write, disable, re-enable, restart, uninstall. If using a game extension, verify it only in an allowed and controlled test environment; successful package validation does not prove the game will run correctly.
+Follow [Getting Started](PluginSDK2-GettingStarted.md) to build or obtain an SDK distribution. After VS Build/Publish, run the template's Pack-Plugin.ps1 and inspect the `.hutao` output. In the production application, uninstall the old plugin (retain data under `Plugins/<id>`), then install the new package with the same ID and confirm its source and hash. Test, in order: enable, navigation item appears, view opens, command runs, settings read/write, disable, re-enable, restart, uninstall. If using a game extension, verify it only in an allowed and controlled test environment; successful package validation does not prove the game will run correctly.
 
 Do not modify application installation files, restore Harmony/ALC, use unpublished internal objects, or bypass game security mechanisms. If a required business interface is missing, submit a minimal reproduction and the desired public service rather than relying on internal implementation details.

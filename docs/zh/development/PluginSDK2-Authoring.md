@@ -23,7 +23,7 @@ flowchart LR
 
 ## 为什么不对整个主程序直接打开 CsWinRTComponent？
 
-CsWinRT 2.3.1 的 Authoring 是扫描公开 API 的组件生成器，而不是按任意标记自动选择所有 CLR 方法的代理生成器。当前主程序的 Service/Game/IGameService.cs 已包含 ValueTask<ValueResult<bool,string>>、Func<string,Task<ValueResult<bool,string?>>>、GameAccount 和 IAdvancedCollectionView<GameAccount> 等签名。它们不能原样成为 WinRT ABI。已有 XAML 类型、公开泛型、DI 和其他生成代码也是需要审查的范围。不能通过 suppression 把这些类型变成合法 ABI。
+CsWinRT 2.3.1 的 Authoring 是扫描公开 API 的组件生成器，而不是按任意标记自动选择所有 CLR 方法的代理生成器。当前主程序的 Service/Game/IGameService.cs 已包含 `ValueTask<ValueResult<bool,string>>`、`Func<string,Task<ValueResult<bool,string?>>>`、GameAccount 和 `IAdvancedCollectionView<GameAccount>` 等签名。它们不能原样成为 WinRT ABI。已有 XAML 类型、公开泛型、DI 和其他生成代码也是需要审查的范围。不能通过 suppression 把这些类型变成合法 ABI。
 
 公开契约放在独立的 Authoring 项目。它使用完整组件生成流程产出 WinMD，主程序继续实现业务服务。这个构建边界让 Projection 可以先读取契约，再供主程序引用。把契约生成放进主程序会让 Projection 依赖主程序，同时让主程序依赖 Projection，形成项目引用循环。
 
@@ -93,7 +93,7 @@ Projection 以 ReferenceOutputAssembly=false 引用 Authoring 项目；生成的
 
 生成 `Contracts.winmd` 时，MIDL（编译接口定义的工具）优先使用项目 `TargetPlatformVersion` 对应的 Windows SDK，目前为 10.0.26100.0。该版本不完整时，选择已安装的较新完整版本。MIDL 工具、`Windows.winmd` 和头文件始终来自同一套 SDK。构建输出会记录选中版本。
 
-主程序 PluginHostContext 是 source-visible partial 类型，直接实现生成的接口，CsWinRT 2.x AOT 优化器可分析其 CCW（托管对象暴露给 COM 的包装）及闭合 IAsyncOperation<string> ABI。若使用 OptIn 而非 Auto，需按实际诊断在原始声明添加 GeneratedWinRTExposedType 等必要元数据；不要仅从另一个 Roslyn 生成器的输出中添加属性。没有运行时反射扫描、没有手写 vtable、没有额外 .NET runtime。Native AOT 发布仍要检查实际分析器警告，验证 async/COM reference lifetime。
+主程序 PluginHostContext 是 source-visible partial 类型，直接实现生成的接口，CsWinRT 2.x AOT 优化器可分析其 CCW（托管对象暴露给 COM 的包装）及闭合 `IAsyncOperation<string>` ABI。若使用 OptIn 而非 Auto，需按实际诊断在原始声明添加 GeneratedWinRTExposedType 等必要元数据；不要仅从另一个 Roslyn 生成器的输出中添加属性。没有运行时反射扫描、没有手写 vtable、没有额外 .NET runtime。Native AOT 发布仍要检查实际分析器警告，验证 async/COM reference lifetime。
 
 ## 主程序如何消费 SourceGeneration
 

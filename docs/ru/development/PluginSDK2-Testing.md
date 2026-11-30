@@ -114,13 +114,13 @@ C++ compiled — отдельный эксперимент: пересобери
 | Старое | Новое |
 |---|---|
 | SDK 1.0.0 build-only package | Настоящий C# facade NuGet + projection NuGet для SDK 2.0 |
-| [PluginMain] | Export HutaoPluginCreate + PluginExport.Create<T> |
+| [PluginMain] | Export HutaoPluginCreate + `PluginExport.Create<T>` |
 | ProjectReference на приложение | Удалить; подключить SDK, projection и подходящий WinAppSDK |
 | Build создаёт managed DLL | PublishAot/NativeLib=Shared создаёт native DLL |
 | GenerateHutaoPlugin / HutaoPluginOutputPath | Явные staging и PluginPack после Publish |
 | Старая PluginScopedPage / host ViewModel | Возвращать настоящий UIElement; PluginHostPage управляет visual tree |
 | Embedded .hxaml + runtime reflection | Объявленный в manifest `.xaml` + LoadXaml, events или AOT-generated Binding |
-| Старая settings API | Register int/bool/string в OnLoad через PluginSetting<T>; одинаковый path совместим при совпадении имени/типа |
+| Старая settings API | Register int/bool/string в OnLoad через `PluginSetting<T>`; одинаковый path совместим при совпадении имени/типа |
 | inject/ | Явные gameLibraries + game-libraries capability восстанавливают старый Island extension; реальная игра ещё не проверена |
 | Harmony patch | Общей замены нет; использовать публичные contribution interfaces, недостающие business extension проектировать отдельно |
 | ALC unload | Логический disable; native module resident до завершения процесса |

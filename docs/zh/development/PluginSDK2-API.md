@@ -40,13 +40,13 @@ View 生命周期：RegisterView 仅注册工厂；导航时调用 CreateView(vi
 | Notify(kind,message) | void | notifications；激活时暂存，active 时宿主显示通知 |
 | LoadXaml(relativePath) | UIElement | xaml + loose；必须是 manifest 声明的 .xaml 文件 |
 | ParseXaml(markup) | UIElement | xaml + loose；宿主 XamlReader.Load 解析，最多 1 MiB |
-| ShowMessageAsync(title,message,primaryText="OK",secondaryText="Cancel") | Task<DialogResult> | dialogs；active；宿主已有 XamlRoot，返回用户选择 |
-| RegisterView(id,factory) | IDisposable | navigation；注册 Func<PluginView>，viewId 局部唯一 |
+| ShowMessageAsync(title,message,primaryText="OK",secondaryText="Cancel") | `Task<DialogResult>` | dialogs；active；宿主已有 XamlRoot，返回用户选择 |
+| RegisterView(id,factory) | IDisposable | navigation；注册 `Func<PluginView>`，viewId 局部唯一 |
 | RegisterNavigationItem(id,title,iconGlyph,viewId) | IDisposable | navigation；注册项引用已注册 viewId；iconGlyph 一个 Unicode scalar 或空 |
-| RegisterCommand(id,title,execute) | IDisposable | commands；Func<Task>，不应启动未被等待的长期工作 |
+| RegisterCommand(id,title,execute) | IDisposable | commands；`Func<Task>`，不应启动未被等待的长期工作 |
 | CaptureDispatcher() | PluginDispatcher | 只在 UI 线程调用，获得可带到 worker 的调度器 |
 | InvokeAsync(Action) | Task | 从当前 UI 调用，进入 dispatcher 回调；后台必须使用已经捕获的 PluginDispatcher |
-| RunOnUiAsync(Func<Task>) | Task | 从插件 UI 事件调用；安装插件自己的同步上下文，让后续 await 回到 UI；不是 worker → UI 切换 API |
+| `RunOnUiAsync(Func<Task>)` | Task | 从插件 UI 事件调用；安装插件自己的同步上下文，让后续 await 回到 UI；不是 worker → UI 切换 API |
 | Dispose() | void | SDK 内部也负责清理注册；作者不要提前 Dispose 宿主 context |
 
 NotificationKind：Information=0、Success=1、Warning=2、Error=3。DialogResult：None=0、Primary=1、Secondary=2。取消、关闭对话框不等于 Primary。单个插件同时只能有一个 SDK 对话框。
@@ -66,7 +66,7 @@ public override void OnLoad(PluginContext context)
 }
 ```
 
-PluginSetting<T>：Name 为名称；Value 同步读取缓存；SetValueAsync(T) 等待写盘、更新缓存与通知；ResetAsync() 恢复注册默认值；Subscribe(Action) 订阅持久化后的变更并返回 IDisposable。写入只允许 active，不能在 OnInstall/OnLoad 随意写入；需要私有安装迁移数据时使用 DataDirectory。设置名在插件内大小写不敏感，重复注册失败。注册上限 128 项，观察者上限 32 个。
+`PluginSetting<T>`：Name 为名称；Value 同步读取缓存；SetValueAsync(T) 等待写盘、更新缓存与通知；ResetAsync() 恢复注册默认值；Subscribe(Action) 订阅持久化后的变更并返回 IDisposable。写入只允许 active，不能在 OnInstall/OnLoad 随意写入；需要私有安装迁移数据时使用 DataDirectory。设置名在插件内大小写不敏感，重复注册失败。注册上限 128 项，观察者上限 32 个。
 
 ```csharp
 IDisposable subscription = counter.Subscribe(() => countText.Text = counter.Value.ToString());
@@ -76,7 +76,7 @@ await counter.ResetAsync();
 subscription.Dispose();
 ```
 
-持久化位置是 Plugins/<id>/<name>.json，每个文件包含原始 JSON 基本类型，不是字符串化的 JSON 对象。旧同名、同类型设置会被读取。类型不符使用默认值并记日志。Reset 写空文件作为兼容旧版的清除标记。写入在宿主后台执行，成功前 Value 不变。不要从插件直接修改设置文件绕过缓存、观察者和串行化。
+持久化位置是 `Plugins/<id>/<name>.json`，每个文件包含原始 JSON 基本类型，不是字符串化的 JSON 对象。旧同名、同类型设置会被读取。类型不符使用默认值并记日志。Reset 写空文件作为兼容旧版的清除标记。写入在宿主后台执行，成功前 Value 不变。不要从插件直接修改设置文件绕过缓存、观察者和串行化。
 
 ### 后台工作和 UI 线程
 
@@ -178,7 +178,7 @@ MIDL 的 14 个接口及 IID 在 HutaoPlugin.idl 中。所有公共参数使用 
 | IPluginContext | PluginId/Name/Version、PackageDirectory/DataDirectory、AbiMajor/ApiMinor、Settings/Notifications/Dispatcher/Dialogs/Contributions/Ui、Log、GetService(Guid) | 宿主提供的范围受限上下文 |
 | IPluginSettings | RegisterInt32/Boolean/String、GetInt32/Boolean/String、SetInt32/Boolean/StringAsync、ResetAsync、Subscribe | 设置；Set/Reset 返回 IAsyncAction |
 | IPluginNotifications | Show(kind,message) | 通知 |
-| IPluginDialogs | ShowMessageAsync(title,message,primary,secondary) | IAsyncOperation<DialogResult> |
+| IPluginDialogs | ShowMessageAsync(title,message,primary,secondary) | `IAsyncOperation<DialogResult>` |
 | IPluginDispatcher | HasThreadAccess、InvokeAsync(IPluginAction) | worker → UI 的唯一 ABI 入口 |
 | IPluginAction | Invoke() | 调度同步回调 |
 | IPluginContributions | RegisterCommand、RegisterNavigationItem、RegisterView | 返回 IPluginRegistration |

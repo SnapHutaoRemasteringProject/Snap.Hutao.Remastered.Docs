@@ -71,7 +71,7 @@ stage/
 
 路径以 / 分隔，相对路径 ≤1024，单段 ≤255；不允许 ..、反斜杠、冒号、尾随空格/点、设备名、控制字符、reparse point、大小写重复或文件/目录冲突。校验限制：压缩包 256 MiB、单条目 256 MiB、解压总量 512 MiB、总 ZIP 条目 ≤4096、manifest 256 KiB、.xaml 1 MiB、icon 4 MiB。JSON 重复属性拒绝。验证不执行第三方 DLL。PE 格式校验不保证所有导出/依赖/ABI 兼容，激活时仍需检查 HutaoPluginCreate 与 IHutaoPlugin IID。
 
-PluginPack.exe pack <manifest-template> <staging-dir> <output.hutao>：生成并验证包、输出 SHA256；verify <package>：输出 ID、版本与 SHA256。退出码 0 成功，1 操作失败，2 命令用法错误。ZIP SHA256 不是签名或发布者认证，用户必须确认来源。
+`PluginPack.exe pack <manifest-template> <staging-dir> <output.hutao>`：生成并验证包、输出 SHA256；`verify <package>`：输出 ID、版本与 SHA256。退出码 0 成功，1 操作失败，2 命令用法错误。ZIP SHA256 不是签名或发布者认证，用户必须确认来源。
 
 ## 2.1 游戏附加库的声明（v1 inject/ 迁移）
 
@@ -122,7 +122,7 @@ workspace 是当前进程的验证过的解压内容，不是用户数据目录�
 
 Roll back：尚未应用时取消暂存；已应用时，若新版本未成功启用，恢复已验证的旧 ZIP 为 disabled 并清除批准，用户重新确认信任。若当前进程曾映射新版本，必须再重启才能启用恢复版。中断更新时检查 state.json、pending/backup SHA256；若文件和 marker 不一致，不自动信任其他文件。此更新恢复实现仍需故障注入测试；不是经过证明的完整事务日志实现。
 
-卸载 active 实例先逻辑 disable/撤销 UI，再 OnUninstall；错误保留 disabled 包并显示错误。卸载 disabled/legacy 不为调用回调而运行 DLL。默认保留 Plugins/<id> 下的设置和 data；用户明确确认后可在应用退出时手动删除。旧包迁移目前采用显式卸载旧 ZIP（数据保留）并安装同 ID 的 SDK2 重建版；不承诺兼容旧 AssemblyLoadContext 或旧 injection API。
+卸载 active 实例先逻辑 disable/撤销 UI，再 OnUninstall；错误保留 disabled 包并显示错误。卸载 disabled/legacy 不为调用回调而运行 DLL。默认保留 `Plugins/<id>` 下的设置和 data；用户明确确认后可在应用退出时手动删除。旧包迁移目前采用显式卸载旧 ZIP（数据保留）并安装同 ID 的 SDK2 重建版；不承诺兼容旧 AssemblyLoadContext 或旧 injection API。
 
 ## 5. 安全与发布
 

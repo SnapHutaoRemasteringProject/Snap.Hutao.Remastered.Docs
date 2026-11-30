@@ -15,7 +15,7 @@
 | Reflection для поиска MainView и добавления NavigationViewItem | RegisterView + RegisterNavigationItem | Production navigation подключена; Windows regression ожидается |
 | PluginScopedPage + .hxaml + XamlReader.Load | PluginView + LoadXaml / ParseXaml | Аналогичное поведение реализовано |
 | Binding, ViewModel, ICommand | Собственный ViewModel plugin + AOT-generated property metadata | Полный test example есть; AOT regression ожидается |
-| Settings int/bool/string | Context.Settings.Register + PluginSetting<T> | Storage совместим при совпадении ID, имени и типа |
+| Settings int/bool/string | Context.Settings.Register + `PluginSetting<T>` | Storage совместим при совпадении ID, имени и типа |
 | IMessenger / InfoBarMessage | Context.Notify | Реализовано |
 | ITaskContext | CaptureDispatcher + InvokeAsync / RunOnUiAsync | Реализовано; повторный await ожидает regression |
 | Каталог inject/ | Явные gameLibraries в manifest и capability game-libraries | Старый Island launch path восстановлен; совместимость с реальной игрой не проверена |
@@ -213,7 +213,7 @@ public override void OnEnable()
 }
 ```
 
-Добавьте commands, settings, notifications в manifest capabilities. Async commands выполняются через SDK adapter. Для обычного UI Click явно вызывайте Context.RunOnUiAsync(Func<Task>), а не ITaskContext host. До запуска background work захватите dispatcher в UI; в worker обрабатывайте только обычные данные, а dispatcher.InvokeAsync используйте для возврата в UI. См. API и Engineering Notes E14.
+Добавьте commands, settings, notifications в manifest capabilities. Async commands выполняются через SDK adapter. Для обычного UI Click явно вызывайте `Context.RunOnUiAsync(Func<Task>)`, а не ITaskContext host. До запуска background work захватите dispatcher в UI; в worker обрабатывайте только обычные данные, а dispatcher.InvokeAsync используйте для возврата в UI. См. API и Engineering Notes E14.
 
 ## 7. Существующие game DLL extension
 
@@ -223,6 +223,6 @@ public override void OnEnable()
 
 ## 8. Создание package, установка и проверка
 
-По [Getting Started](PluginSDK2-GettingStarted.md) создайте или получите SDK distribution. После VS Build/Publish выполните Pack-Plugin.ps1 из template и проверьте `.hutao`. В production app удалите старый plugin (сохранив данные Plugins/<id>), установите новый package с тем же ID и подтвердите источник/hash. По порядку проверьте: enable, navigation item виден, view открыт, command работает, settings читаются/записываются, disable, повторный enable, restart, uninstall. Если есть game extension, тестируйте совместимость только в разрешённой контролируемой среде; успешная package validation не доказывает нормальную работу игры.
+По [Getting Started](PluginSDK2-GettingStarted.md) создайте или получите SDK distribution. После VS Build/Publish выполните Pack-Plugin.ps1 из template и проверьте `.hutao`. В production app удалите старый plugin (сохранив данные `Plugins/<id>`), установите новый package с тем же ID и подтвердите источник/hash. По порядку проверьте: enable, navigation item виден, view открыт, command работает, settings читаются/записываются, disable, повторный enable, restart, uninstall. Если есть game extension, тестируйте совместимость только в разрешённой контролируемой среде; успешная package validation не доказывает нормальную работу игры.
 
 Не меняйте файлы установки приложения, не возвращайте Harmony/ALC, не используйте unpublished internal objects и не обходите механизмы безопасности игры. Если нужного business interface нет, отправьте минимальное воспроизведение и желаемый публичный service вместо зависимости от внутренней реализации.

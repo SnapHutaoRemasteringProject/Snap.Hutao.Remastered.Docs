@@ -15,7 +15,7 @@
 | Reflection 找 MainView、插入 NavigationViewItem | RegisterView + RegisterNavigationItem | 主程序正式导航已接入，待 Windows 回归 |
 | PluginScopedPage + .hxaml + XamlReader.Load | PluginView + LoadXaml / ParseXaml | 对应行为已实现 |
 | Binding、ViewModel、ICommand | 插件自己的 ViewModel + AOT 生成属性元数据 | 有完整测试示例，AOT 回归待验证 |
-| 设置 int/bool/string | Context.Settings.Register + PluginSetting<T> | 同 ID、同名同类型的存储兼容 |
+| 设置 int/bool/string | Context.Settings.Register + `PluginSetting<T>` | 同 ID、同名同类型的存储兼容 |
 | IMessenger / InfoBarMessage | Context.Notify | 已实现 |
 | ITaskContext | CaptureDispatcher + InvokeAsync / RunOnUiAsync | 已实现，连续 await 待回归 |
 | inject/ 目录 | manifest 显式 gameLibraries 和 game-libraries 能力 | 已恢复现有 Island 启动链路；实际游戏兼容性未验证 |
@@ -213,7 +213,7 @@ public override void OnEnable()
 }
 ```
 
-manifest 增加 commands、settings、notifications。异步命令经 SDK adapter 执行；普通 UI Click 回调则显式调用 Context.RunOnUiAsync(Func<Task>)，而不是直接使用宿主的 ITaskContext。后台任务先在 UI 捕获 dispatcher，worker 中只处理普通数据，通过 dispatcher.InvokeAsync 回 UI。详见 API 与 Engineering Notes E14。
+manifest 增加 commands、settings、notifications。异步命令经 SDK adapter 执行；普通 UI Click 回调则显式调用 `Context.RunOnUiAsync(Func<Task>)`，而不是直接使用宿主的 ITaskContext。后台任务先在 UI 捕获 dispatcher，worker 中只处理普通数据，通过 dispatcher.InvokeAsync 回 UI。详见 API 与 Engineering Notes E14。
 
 ## 7. 原有游戏 DLL 扩展
 
@@ -223,6 +223,6 @@ v1 的 [GameIslandInterop](https://github.com/SnapHutaoRemasteringProject/Snap.H
 
 ## 8. 生成新包、安装并验证
 
-按照 [Getting Started](PluginSDK2-GettingStarted.md) 生成或取得 SDK 分发，在 VS Build/Publish 后运行模板 Pack-Plugin.ps1，检查产物 .hutao。正式应用中卸载旧插件（保留 Plugins/<id> 数据），重新安装同 ID 的新包，确认来源和哈希。依次测试：启用、导航项可见、视图打开、命令、设置读写、禁用、重新启用、重启、卸载。若有游戏附加组件，只在允许且受控的测试环境验证其兼容性；不能由包验证通过推断游戏运行正常。
+按照 [Getting Started](PluginSDK2-GettingStarted.md) 生成或取得 SDK 分发，在 VS Build/Publish 后运行模板 Pack-Plugin.ps1，检查产物 .hutao。正式应用中卸载旧插件（保留 `Plugins/<id>` 数据），重新安装同 ID 的新包，确认来源和哈希。依次测试：启用、导航项可见、视图打开、命令、设置读写、禁用、重新启用、重启、卸载。若有游戏附加组件，只在允许且受控的测试环境验证其兼容性；不能由包验证通过推断游戏运行正常。
 
 不要修改主程序安装文件、恢复 Harmony/ALC、使用未公开的内部对象或绕过游戏安全机制。缺少必要业务接口时，提交最小复现和期望公共服务，而不是依赖内部实现。

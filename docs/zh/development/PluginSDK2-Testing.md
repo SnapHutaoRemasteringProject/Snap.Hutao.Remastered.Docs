@@ -114,13 +114,13 @@ C++ compiled 是单独实验：重建 CppCompiled 并打包仅含 DLL + PRI 的�
 | 旧 | 新 |
 |---|---|
 | SDK 1.0.0 build-only package | SDK 2.0 的真实 C# facade NuGet + projection NuGet |
-| [PluginMain] | HutaoPluginCreate 导出 + PluginExport.Create<T> |
+| [PluginMain] | HutaoPluginCreate 导出 + `PluginExport.Create<T>` |
 | ProjectReference 主程序 | 移除；引用 SDK、投影和匹配 WinAppSDK |
 | Build 生成 managed DLL | PublishAot/NativeLib=Shared 生成 native DLL |
 | GenerateHutaoPlugin / HutaoPluginOutputPath | Publish 后显式 staging 与 PluginPack |
 | 旧 PluginScopedPage/宿主 ViewModel | 返回真实 UIElement，宿主 PluginHostPage 管理视觉树 |
 | Embedded .hxaml + 运行时反射 | manifest 声明的 .xaml + LoadXaml、事件或 AOT 生成 Binding |
-| 旧设置 API | OnLoad 注册 int/bool/string，PluginSetting<T>，原路径兼容同名同类型 |
+| 旧设置 API | OnLoad 注册 int/bool/string，`PluginSetting<T>`，原路径兼容同名同类型 |
 | inject/ | 显式 gameLibraries + game-libraries 能力，恢复原 Island 扩展；实际游戏验收待完成 |
 | Harmony patch | 没有通用替代；用公开贡献接口，缺少业务扩展单独设计 |
 | ALC 卸载 | 逻辑 disable，native module 驻留到进程退出 |

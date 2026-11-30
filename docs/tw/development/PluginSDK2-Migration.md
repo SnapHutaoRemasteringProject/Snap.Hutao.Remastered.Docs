@@ -15,7 +15,7 @@
 | Reflection 找 MainView 並插入 NavigationViewItem | RegisterView + RegisterNavigationItem | 已接入正式 navigation；Windows regression 待測 |
 | PluginScopedPage + .hxaml + XamlReader.Load | PluginView + LoadXaml / ParseXaml | 對應行為已實作 |
 | Binding、ViewModel、ICommand | 外掛自有 ViewModel + AOT 產生的 property metadata | 有完整測試範例；AOT regression 待驗證 |
-| int/bool/string settings | Context.Settings.Register + PluginSetting<T> | 同 ID、同名、同型別時 storage 相容 |
+| int/bool/string settings | Context.Settings.Register + `PluginSetting<T>` | 同 ID、同名、同型別時 storage 相容 |
 | IMessenger / InfoBarMessage | Context.Notify | 已實作 |
 | ITaskContext | CaptureDispatcher + InvokeAsync / RunOnUiAsync | 已實作；連續 await 待 regression |
 | inject/ 目錄 | manifest 明確列出 gameLibraries 與 game-libraries capability | 已恢復既有 Island 啟動流程；實際遊戲相容性未驗證 |
@@ -213,7 +213,7 @@ public override void OnEnable()
 }
 ```
 
-在 manifest capabilities 加入 commands、settings、notifications。Async command 經 SDK adapter 執行。一般 UI Click callback 請明確呼叫 Context.RunOnUiAsync(Func<Task>)，不要直接使用主機 ITaskContext。啟動背景工作前先在 UI 擷取 dispatcher；worker 只處理一般資料，使用 dispatcher.InvokeAsync 回到 UI。詳見 API 與 Engineering Notes E14。
+在 manifest capabilities 加入 commands、settings、notifications。Async command 經 SDK adapter 執行。一般 UI Click callback 請明確呼叫 `Context.RunOnUiAsync(Func<Task>)`，不要直接使用主機 ITaskContext。啟動背景工作前先在 UI 擷取 dispatcher；worker 只處理一般資料，使用 dispatcher.InvokeAsync 回到 UI。詳見 API 與 Engineering Notes E14。
 
 ## 7. 既有遊戲 DLL 擴充
 

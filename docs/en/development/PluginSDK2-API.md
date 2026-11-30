@@ -40,13 +40,13 @@ View lifecycle: RegisterView only registers a factory. On navigation, the host c
 | Notify(kind,message) | void | Requires notifications; buffered during activation and displayed by host when active |
 | LoadXaml(relativePath) | UIElement | Requires xaml + loose; file must be a .xaml declared in the manifest |
 | ParseXaml(markup) | UIElement | Requires xaml + loose; parsed by host XamlReader.Load; maximum 1 MiB |
-| ShowMessageAsync(title,message,primaryText="OK",secondaryText="Cancel") | Task<DialogResult> | Requires dialogs and active state; host supplies XamlRoot; returns the user's choice |
+| ShowMessageAsync(title,message,primaryText="OK",secondaryText="Cancel") | `Task<DialogResult>` | Requires dialogs and active state; host supplies XamlRoot; returns the user's choice |
 | RegisterView(id,factory) | IDisposable | Requires navigation; registers `Func<PluginView>`; viewId unique within plugin |
 | RegisterNavigationItem(id,title,iconGlyph,viewId) | IDisposable | Requires navigation; references a registered viewId; iconGlyph is one Unicode scalar or empty |
 | RegisterCommand(id,title,execute) | IDisposable | Requires commands; execute is `Func<Task>`; do not start unawaited long-running work |
 | CaptureDispatcher() | PluginDispatcher | Call only on UI thread; returns a dispatcher that can be passed to a worker |
 | InvokeAsync(Action) | Task | From UI, enters a dispatcher callback; workers must use a previously captured PluginDispatcher |
-| RunOnUiAsync(Func<Task>) | Task | For plugin UI events; installs the plugin's synchronization context so later await resumes on UI; not a worker-to-UI switching API |
+| `RunOnUiAsync(Func<Task>)` | Task | For plugin UI events; installs the plugin's synchronization context so later await resumes on UI; not a worker-to-UI switching API |
 | Dispose() | void | SDK also cleans up registrations internally; plugin authors must not dispose the host context early |
 
 NotificationKind: Information=0, Success=1, Warning=2, Error=3. DialogResult: None=0, Primary=1, Secondary=2. Canceling or closing a dialog does not mean Primary. Each plugin may have only one SDK dialog open at a time.
@@ -66,7 +66,7 @@ public override void OnLoad(PluginContext context)
 }
 ```
 
-For PluginSetting<T>, Name is the setting name; Value synchronously reads the cache; SetValueAsync(T) waits for disk write, cache update, and notification; ResetAsync() restores the registered default; Subscribe(Action) observes persisted changes and returns IDisposable. Writes are allowed only while active. Do not write arbitrarily during OnInstall/OnLoad; use DataDirectory for private installation migration data. Names are case-insensitive within a plugin, and duplicate registration fails. Limits: 128 registered settings and 32 observers.
+For `PluginSetting<T>`, Name is the setting name; Value synchronously reads the cache; SetValueAsync(T) waits for disk write, cache update, and notification; ResetAsync() restores the registered default; Subscribe(Action) observes persisted changes and returns IDisposable. Writes are allowed only while active. Do not write arbitrarily during OnInstall/OnLoad; use DataDirectory for private installation migration data. Names are case-insensitive within a plugin, and duplicate registration fails. Limits: 128 registered settings and 32 observers.
 
 ```csharp
 IDisposable subscription = counter.Subscribe(() => countText.Text = counter.Value.ToString());
@@ -178,7 +178,7 @@ The 14 interfaces and IIDs in MIDL are defined by HutaoPlugin.idl. Public parame
 | IPluginContext | PluginId/Name/Version, PackageDirectory/DataDirectory, AbiMajor/ApiMinor, Settings/Notifications/Dispatcher/Dialogs/Contributions/Ui, Log, GetService(Guid) | Host-provided restricted context |
 | IPluginSettings | RegisterInt32/Boolean/String, GetInt32/Boolean/String, SetInt32/Boolean/StringAsync, ResetAsync, Subscribe | Settings; Set/Reset return IAsyncAction |
 | IPluginNotifications | Show(kind,message) | Notifications |
-| IPluginDialogs | ShowMessageAsync(title,message,primary,secondary) | IAsyncOperation<DialogResult> |
+| IPluginDialogs | ShowMessageAsync(title,message,primary,secondary) | `IAsyncOperation<DialogResult>` |
 | IPluginDispatcher | HasThreadAccess, InvokeAsync(IPluginAction) | The only worker-to-UI ABI entry |
 | IPluginAction | Invoke() | Synchronous scheduled callback |
 | IPluginContributions | RegisterCommand, RegisterNavigationItem, RegisterView | Return IPluginRegistration |

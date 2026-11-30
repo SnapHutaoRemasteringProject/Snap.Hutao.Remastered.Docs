@@ -15,7 +15,7 @@
 | Reflection で MainView を探して NavigationViewItem を追加 | RegisterView + RegisterNavigationItem | production navigation 統合済み。Windows regression 待ち |
 | PluginScopedPage + .hxaml + XamlReader.Load | PluginView + LoadXaml / ParseXaml | 同等動作実装済み |
 | Binding、ViewModel、ICommand | plugin 所有 ViewModel + AOT 生成 property metadata | 完全な test example。AOT regression 待ち |
-| int/bool/string setting | Context.Settings.Register + PluginSetting<T> | ID/name/type が同じ場合 storage 互換 |
+| int/bool/string setting | Context.Settings.Register + `PluginSetting<T>` | ID/name/type が同じ場合 storage 互換 |
 | IMessenger / InfoBarMessage | Context.Notify | 実装済み |
 | ITaskContext | CaptureDispatcher + InvokeAsync / RunOnUiAsync | 実装済み。await 連続テスト待ち |
 | inject/ directory | manifest の gameLibraries と game-libraries capability | 既存 Island launch 経路を復元。実 game 互換性未検証 |
@@ -213,7 +213,7 @@ public override void OnEnable()
 }
 ```
 
-manifest に commands、settings、notifications capability を追加します。async command は SDK adapter を通じて実行されます。通常の UI Click callback では host ITaskContext の代わりに Context.RunOnUiAsync(Func<Task>) を明示的に呼びます。background task を開始する前に UI で dispatcher を capture し、worker では通常 data のみ処理して dispatcher.InvokeAsync で UI に戻ります。API と Engineering Notes E14 を参照してください。
+manifest に commands、settings、notifications capability を追加します。async command は SDK adapter を通じて実行されます。通常の UI Click callback では host ITaskContext の代わりに `Context.RunOnUiAsync(Func<Task>)` を明示的に呼びます。background task を開始する前に UI で dispatcher を capture し、worker では通常 data のみ処理して dispatcher.InvokeAsync で UI に戻ります。API と Engineering Notes E14 を参照してください。
 
 ## 7. 既存 game DLL extension
 
@@ -223,6 +223,6 @@ v1 の [GameIslandInterop](https://github.com/SnapHutaoRemasteringProject/Snap.H
 
 ## 8. 新しい package を作成し、install/検証
 
-[Getting Started](PluginSDK2-GettingStarted.md)に従い SDK 配布物を生成/取得します。VS Build/Publish 後、template の Pack-Plugin.ps1 を実行して `.hutao` output を確認します。production app では旧 plugin を uninstall（Plugins/<id> の data は保持）し、同じ ID の新 package を install して source と hash を確認します。順に enable、navigation item 表示、view 表示、command、setting の読み書き、disable、再 enable、restart、uninstall を試します。game extension がある場合は許可された管理環境でのみ互換性を検証します。package validation が成功しても game が正常動作する証明にはなりません。
+[Getting Started](PluginSDK2-GettingStarted.md)に従い SDK 配布物を生成/取得します。VS Build/Publish 後、template の Pack-Plugin.ps1 を実行して `.hutao` output を確認します。production app では旧 plugin を uninstall（`Plugins/<id>` の data は保持）し、同じ ID の新 package を install して source と hash を確認します。順に enable、navigation item 表示、view 表示、command、setting の読み書き、disable、再 enable、restart、uninstall を試します。game extension がある場合は許可された管理環境でのみ互換性を検証します。package validation が成功しても game が正常動作する証明にはなりません。
 
 application install file を変更したり、Harmony/ALC を復活させたり、未公開 internal object を使ったり、game の security mechanism を迂回したりしないでください。必要な business interface が不足する場合は、internal implementation に依存せず、最小再現と希望する公開 service を提出してください。

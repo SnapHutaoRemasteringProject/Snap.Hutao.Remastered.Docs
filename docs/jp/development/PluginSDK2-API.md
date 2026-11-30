@@ -40,13 +40,13 @@ View lifecycle: RegisterView は factory の登録のみ行います。navigatio
 | Notify(kind,message) | void | notifications が必要。activation 中は buffer、active 時に host が表示 |
 | LoadXaml(relativePath) | UIElement | xaml + loose が必要。manifest 宣言済み `.xaml` のみ |
 | ParseXaml(markup) | UIElement | xaml + loose が必要。host の XamlReader.Load で解析、最大 1 MiB |
-| ShowMessageAsync(title,message,primaryText="OK",secondaryText="Cancel") | Task<DialogResult> | dialogs と active 状態が必要。XamlRoot は host が用意し、ユーザーの選択を返す |
+| ShowMessageAsync(title,message,primaryText="OK",secondaryText="Cancel") | `Task<DialogResult>` | dialogs と active 状態が必要。XamlRoot は host が用意し、ユーザーの選択を返す |
 | RegisterView(id,factory) | IDisposable | navigation が必要。`Func<PluginView>` を登録、viewId は plugin 内で一意 |
 | RegisterNavigationItem(id,title,iconGlyph,viewId) | IDisposable | navigation が必要。登録済み viewId を参照。iconGlyph は Unicode scalar 一つまたは空 |
 | RegisterCommand(id,title,execute) | IDisposable | commands が必要。execute は `Func<Task>`。await しない長時間処理を開始しない |
 | CaptureDispatcher() | PluginDispatcher | UI thread でのみ呼び出し。worker に渡せる dispatcher を返す |
 | InvokeAsync(Action) | Task | UI から dispatcher callback に入る。worker は capture 済み PluginDispatcher を使う |
-| RunOnUiAsync(Func<Task>) | Task | plugin UI event 用。plugin synchronization context を設定し、後続 await を UI に戻す。worker→UI 切り替え API ではない |
+| `RunOnUiAsync(Func<Task>)` | Task | plugin UI event 用。plugin synchronization context を設定し、後続 await を UI に戻す。worker→UI 切り替え API ではない |
 | Dispose() | void | SDK 内でも登録を cleanup。author は host context を早期 Dispose しない |
 
 NotificationKind: Information=0, Success=1, Warning=2, Error=3。DialogResult: None=0, Primary=1, Secondary=2。キャンセルや dialog を閉じることは Primary を意味しません。SDK dialog は plugin ごとに同時一つまでです。
@@ -66,7 +66,7 @@ public override void OnLoad(PluginContext context)
 }
 ```
 
-PluginSetting<T> の Name は setting 名、Value は cache を同期読み込み、SetValueAsync(T) は disk write・cache 更新・notification を待ち、ResetAsync() は登録済み default に戻します。Subscribe(Action) は永続化後の変更を監視し IDisposable を返します。write は active 時のみ可能です。OnInstall/OnLoad で任意の write をしないでください。private install migration data には DataDirectory を使います。setting 名は plugin 内で case-insensitive、重複登録は失敗します。上限は setting 128 個、observer 32 個です。
+`PluginSetting<T>` の Name は setting 名、Value は cache を同期読み込み、SetValueAsync(T) は disk write・cache 更新・notification を待ち、ResetAsync() は登録済み default に戻します。Subscribe(Action) は永続化後の変更を監視し IDisposable を返します。write は active 時のみ可能です。OnInstall/OnLoad で任意の write をしないでください。private install migration data には DataDirectory を使います。setting 名は plugin 内で case-insensitive、重複登録は失敗します。上限は setting 128 個、observer 32 個です。
 
 ```csharp
 IDisposable subscription = counter.Subscribe(() => countText.Text = counter.Value.ToString());
@@ -178,7 +178,7 @@ MIDL の14 interface と IID は HutaoPlugin.idl で定義されています。�
 | IPluginContext | PluginId/Name/Version、PackageDirectory/DataDirectory、AbiMajor/ApiMinor、Settings/Notifications/Dispatcher/Dialogs/Contributions/Ui、Log、GetService(Guid) | host が提供する制限付き context |
 | IPluginSettings | RegisterInt32/Boolean/String、GetInt32/Boolean/String、SetInt32/Boolean/StringAsync、ResetAsync、Subscribe | setting。Set/Reset は IAsyncAction を返す |
 | IPluginNotifications | Show(kind,message) | notification |
-| IPluginDialogs | ShowMessageAsync(title,message,primary,secondary) | IAsyncOperation<DialogResult> |
+| IPluginDialogs | ShowMessageAsync(title,message,primary,secondary) | `IAsyncOperation<DialogResult>` |
 | IPluginDispatcher | HasThreadAccess、InvokeAsync(IPluginAction) | worker→UI の唯一の ABI entry |
 | IPluginAction | Invoke() | schedule された同期 callback |
 | IPluginContributions | RegisterCommand、RegisterNavigationItem、RegisterView | IPluginRegistration を返す |

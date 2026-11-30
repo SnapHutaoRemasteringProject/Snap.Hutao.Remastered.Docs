@@ -114,13 +114,13 @@ C++ compiled は独立した実験として検証します。CppCompiled を reb
 | 旧 | 新 |
 |---|---|
 | SDK 1.0.0 build-only package | SDK 2.0 の実 C# facade NuGet + projection NuGet |
-| [PluginMain] | HutaoPluginCreate export + PluginExport.Create<T> |
+| [PluginMain] | HutaoPluginCreate export + `PluginExport.Create<T>` |
 | application ProjectReference | 削除。SDK、projection、対応する WinAppSDK を参照 |
 | Build が managed DLL を作成 | PublishAot/NativeLib=Shared が native DLL を作成 |
 | GenerateHutaoPlugin / HutaoPluginOutputPath | Publish 後に明示 staging と PluginPack |
 | 旧 PluginScopedPage / host ViewModel | 実 UIElement を返し、host PluginHostPage が visual tree を管理 |
 | Embedded .hxaml + runtime reflection | manifest 宣言 .xaml + LoadXaml、event、AOT-generated Binding |
-| 旧 settings API | OnLoad で int/bool/string を登録し PluginSetting<T>。同じ path で同名/同型 setting を維持 |
+| 旧 settings API | OnLoad で int/bool/string を登録し `PluginSetting<T>`。同じ path で同名/同型 setting を維持 |
 | inject/ | gameLibraries + game-libraries capability を明示し旧 Island extension を復元。実 game 検証待ち |
 | Harmony patch | 汎用代替なし。公開 contribution interface を使い、不足 business extension は個別設計 |
 | ALC unload | 論理 disable。native module は process 終了まで resident |

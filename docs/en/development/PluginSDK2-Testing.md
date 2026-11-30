@@ -114,13 +114,13 @@ The old Snap.Hutao.Plugin.SDK 1.0.0 was a netstandard2.0 build-only NuGet packag
 | Old | New |
 |---|---|
 | SDK 1.0.0 build-only package | SDK 2.0 C# facade NuGet + projection NuGet |
-| [PluginMain] | HutaoPluginCreate export + PluginExport.Create<T> |
+| [PluginMain] | HutaoPluginCreate export + `PluginExport.Create<T>` |
 | ProjectReference to app | Remove; reference SDK, projection, and matching WinAppSDK |
 | Build produces managed DLL | PublishAot/NativeLib=Shared produces native DLL |
 | GenerateHutaoPlugin / HutaoPluginOutputPath | Explicit staging and PluginPack after Publish |
 | Old PluginScopedPage / host ViewModel | Return real UIElement; host PluginHostPage manages visual tree |
 | Embedded .hxaml + runtime reflection | Manifest-declared .xaml + LoadXaml, events, or AOT-generated Binding |
-| Old settings API | Register int/bool/string in OnLoad with PluginSetting<T>; same path supports same-name/type settings |
+| Old settings API | Register int/bool/string in OnLoad with `PluginSetting<T>`; same path supports same-name/type settings |
 | inject/ | Explicit gameLibraries + game-libraries capability restores old Island extension; real game verification pending |
 | Harmony patch | No general replacement; use public contribution interfaces; design missing business extension separately |
 | ALC unload | Logical disable; native module remains mapped until process exit |

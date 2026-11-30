@@ -40,13 +40,13 @@ Lifecycle view: RegisterView hanya mendaftarkan factory. Saat navigasi, host mem
 | Notify(kind,message) | void | Memerlukan notifications; ditahan selama aktivasi dan ditampilkan host saat active |
 | LoadXaml(relativePath) | UIElement | Perlu xaml + loose; file harus .xaml yang dideklarasikan manifest |
 | ParseXaml(markup) | UIElement | Perlu xaml + loose; diproses host XamlReader.Load; maksimum 1 MiB |
-| ShowMessageAsync(title,message,primaryText="OK",secondaryText="Cancel") | Task<DialogResult> | Memerlukan dialogs dan status active; XamlRoot disediakan host; mengembalikan pilihan pengguna |
+| ShowMessageAsync(title,message,primaryText="OK",secondaryText="Cancel") | `Task<DialogResult>` | Memerlukan dialogs dan status active; XamlRoot disediakan host; mengembalikan pilihan pengguna |
 | RegisterView(id,factory) | IDisposable | Perlu navigation; mendaftarkan `Func<PluginView>`; viewId unik di dalam plugin |
 | RegisterNavigationItem(id,title,iconGlyph,viewId) | IDisposable | Perlu navigation; merujuk viewId yang sudah terdaftar; iconGlyph satu Unicode scalar atau kosong |
 | RegisterCommand(id,title,execute) | IDisposable | Perlu commands; execute adalah `Func<Task>`; jangan memulai pekerjaan panjang yang tidak di-await |
 | CaptureDispatcher() | PluginDispatcher | Panggil hanya di thread UI; menghasilkan dispatcher yang dapat dibawa ke worker |
 | InvokeAsync(Action) | Task | Dari UI masuk ke callback dispatcher; worker wajib memakai PluginDispatcher yang sudah ditangkap |
-| RunOnUiAsync(Func<Task>) | Task | Untuk event UI plugin; memasang synchronization context plugin agar await berikutnya kembali ke UI; bukan API perpindahan worker-ke-UI |
+| `RunOnUiAsync(Func<Task>)` | Task | Untuk event UI plugin; memasang synchronization context plugin agar await berikutnya kembali ke UI; bukan API perpindahan worker-ke-UI |
 | Dispose() | void | SDK juga membersihkan registrasi secara internal; author jangan Dispose context host lebih awal |
 
 NotificationKind: Information=0, Success=1, Warning=2, Error=3. DialogResult: None=0, Primary=1, Secondary=2. Membatalkan atau menutup dialog tidak berarti Primary. Setiap plugin hanya boleh membuka satu dialog SDK pada satu waktu.
@@ -66,7 +66,7 @@ public override void OnLoad(PluginContext context)
 }
 ```
 
-Di PluginSetting<T>, Name adalah nama setting; Value membaca cache secara sinkron; SetValueAsync(T) menunggu penulisan disk, pembaruan cache, dan notifikasi; ResetAsync() mengembalikan default terdaftar; Subscribe(Action) mengamati perubahan yang sudah disimpan dan mengembalikan IDisposable. Penulisan hanya diizinkan saat active. Jangan menulis sembarang nilai di OnInstall/OnLoad; gunakan DataDirectory untuk data migrasi instalasi privat. Nama case-insensitive di dalam plugin dan registrasi duplikat gagal. Batas: 128 setting dan 32 observer.
+Di `PluginSetting<T>`, Name adalah nama setting; Value membaca cache secara sinkron; SetValueAsync(T) menunggu penulisan disk, pembaruan cache, dan notifikasi; ResetAsync() mengembalikan default terdaftar; Subscribe(Action) mengamati perubahan yang sudah disimpan dan mengembalikan IDisposable. Penulisan hanya diizinkan saat active. Jangan menulis sembarang nilai di OnInstall/OnLoad; gunakan DataDirectory untuk data migrasi instalasi privat. Nama case-insensitive di dalam plugin dan registrasi duplikat gagal. Batas: 128 setting dan 32 observer.
 
 ```csharp
 IDisposable subscription = counter.Subscribe(() => countText.Text = counter.Value.ToString());
@@ -178,7 +178,7 @@ Empat belas interface dan IID dari MIDL didefinisikan dalam HutaoPlugin.idl. Par
 | IPluginContext | PluginId/Name/Version, PackageDirectory/DataDirectory, AbiMajor/ApiMinor, Settings/Notifications/Dispatcher/Dialogs/Contributions/Ui, Log, GetService(Guid) | Context terbatas dari host |
 | IPluginSettings | RegisterInt32/Boolean/String, GetInt32/Boolean/String, SetInt32/Boolean/StringAsync, ResetAsync, Subscribe | Setting; Set/Reset mengembalikan IAsyncAction |
 | IPluginNotifications | Show(kind,message) | Notifikasi |
-| IPluginDialogs | ShowMessageAsync(title,message,primary,secondary) | IAsyncOperation<DialogResult> |
+| IPluginDialogs | ShowMessageAsync(title,message,primary,secondary) | `IAsyncOperation<DialogResult>` |
 | IPluginDispatcher | HasThreadAccess, InvokeAsync(IPluginAction) | Satu-satunya entry ABI worker → UI |
 | IPluginAction | Invoke() | Callback sinkron terjadwal |
 | IPluginContributions | RegisterCommand, RegisterNavigationItem, RegisterView | Mengembalikan IPluginRegistration |

@@ -15,7 +15,7 @@ Baseline versi lama: [TestPlugin 2.0.2](https://github.com/SnapHutaoRemasteringP
 | Reflection untuk menemukan MainView dan menyisipkan NavigationViewItem | RegisterView + RegisterNavigationItem | Navigasi produksi terintegrasi; regresi Windows menunggu |
 | PluginScopedPage + .hxaml + XamlReader.Load | PluginView + LoadXaml / ParseXaml | Perilaku setara sudah diimplementasikan |
 | Binding, ViewModel, ICommand | ViewModel milik plugin + metadata properti hasil generate AOT | Contoh pengujian lengkap; regresi AOT menunggu |
-| Setting int/bool/string | Context.Settings.Register + PluginSetting<T> | Penyimpanan kompatibel untuk ID, nama, dan tipe yang sama |
+| Setting int/bool/string | Context.Settings.Register + `PluginSetting<T>` | Penyimpanan kompatibel untuk ID, nama, dan tipe yang sama |
 | IMessenger / InfoBarMessage | Context.Notify | Diimplementasikan |
 | ITaskContext | CaptureDispatcher + InvokeAsync / RunOnUiAsync | Diimplementasikan; regresi await berulang menunggu |
 | Direktori inject/ | gameLibraries manifest eksplisit dan capability game-libraries | Jalur peluncuran Island yang ada dipulihkan; kompatibilitas game aktual belum diverifikasi |
@@ -213,7 +213,7 @@ public override void OnEnable()
 }
 ```
 
-Tambahkan commands, settings, dan notifications ke capability manifest. Command async dijalankan melalui SDK adapter. Untuk callback UI Click biasa, panggil Context.RunOnUiAsync(Func<Task>) secara eksplisit, bukan ITaskContext host. Sebelum memulai pekerjaan background, tangkap dispatcher di UI; di worker proses data biasa saja dan gunakan dispatcher.InvokeAsync untuk kembali ke UI. Lihat API dan Engineering Notes E14.
+Tambahkan commands, settings, dan notifications ke capability manifest. Command async dijalankan melalui SDK adapter. Untuk callback UI Click biasa, panggil `Context.RunOnUiAsync(Func<Task>)` secara eksplisit, bukan ITaskContext host. Sebelum memulai pekerjaan background, tangkap dispatcher di UI; di worker proses data biasa saja dan gunakan dispatcher.InvokeAsync untuk kembali ke UI. Lihat API dan Engineering Notes E14.
 
 ## 7. Ekstensi DLL game yang ada
 

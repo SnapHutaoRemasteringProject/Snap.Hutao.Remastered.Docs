@@ -114,13 +114,13 @@ Snap.Hutao.Plugin.SDK 1.0.0 lama adalah paket NuGet build-only netstandard2.0 (`
 | Lama | Baru |
 |---|---|
 | Paket build-only SDK 1.0.0 | NuGet facade C# + NuGet proyeksi SDK 2.0 |
-| [PluginMain] | Export HutaoPluginCreate + PluginExport.Create<T> |
+| [PluginMain] | Export HutaoPluginCreate + `PluginExport.Create<T>` |
 | ProjectReference ke aplikasi | Hapus; referensikan SDK, proyeksi, dan WinAppSDK yang cocok |
 | Build menghasilkan DLL managed | PublishAot/NativeLib=Shared menghasilkan DLL native |
 | GenerateHutaoPlugin / HutaoPluginOutputPath | staging eksplisit dan PluginPack setelah Publish |
 | PluginScopedPage / ViewModel host lama | Kembalikan UIElement nyata; PluginHostPage host mengelola visual tree |
 | Embedded .hxaml + reflection runtime | .xaml yang dideklarasikan manifest + LoadXaml, event, atau Binding hasil generate AOT |
-| API setting lama | Daftarkan int/bool/string di OnLoad dengan PluginSetting<T>; path sama mempertahankan setting bernama/bertipe sama |
+| API setting lama | Daftarkan int/bool/string di OnLoad dengan `PluginSetting<T>`; path sama mempertahankan setting bernama/bertipe sama |
 | inject/ | gameLibraries eksplisit + capability game-libraries memulihkan ekstensi Island lama; verifikasi game aktual menunggu |
 | Patch Harmony | Tidak ada pengganti umum; gunakan interface contribution publik dan rancang ekstensi bisnis yang belum tersedia secara terpisah |
 | Unload ALC | Disable logis; modul native tetap resident sampai proses keluar |

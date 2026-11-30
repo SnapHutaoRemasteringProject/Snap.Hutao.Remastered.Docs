@@ -40,13 +40,13 @@ View 生命週期：RegisterView 只註冊 factory。導覽時，主機呼叫 Cr
 | Notify(kind,message) | void | 需要 notifications；activation 期間暫存，active 時由主機顯示 |
 | LoadXaml(relativePath) | UIElement | 需要 xaml + loose；只接受 manifest 宣告的 `.xaml` |
 | ParseXaml(markup) | UIElement | 需要 xaml + loose；由主機 XamlReader.Load 解析，最大 1 MiB |
-| ShowMessageAsync(title,message,primaryText="OK",secondaryText="Cancel") | Task<DialogResult> | 需要 dialogs 且處於 active；主機提供 XamlRoot；回傳使用者選擇 |
+| ShowMessageAsync(title,message,primaryText="OK",secondaryText="Cancel") | `Task<DialogResult>` | 需要 dialogs 且處於 active；主機提供 XamlRoot；回傳使用者選擇 |
 | RegisterView(id,factory) | IDisposable | 需要 navigation；註冊 `Func<PluginView>`；viewId 在 plugin 內唯一 |
 | RegisterNavigationItem(id,title,iconGlyph,viewId) | IDisposable | 需要 navigation；參照已註冊 viewId；iconGlyph 為一個 Unicode scalar 或空字串 |
 | RegisterCommand(id,title,execute) | IDisposable | 需要 commands；execute 為 `Func<Task>`；不要啟動未 await 的長時間工作 |
 | CaptureDispatcher() | PluginDispatcher | 只在 UI thread 呼叫；回傳可傳給 worker 的 dispatcher |
 | InvokeAsync(Action) | Task | 從 UI 進入 dispatcher callback；worker 必須使用先前擷取的 PluginDispatcher |
-| RunOnUiAsync(Func<Task>) | Task | 用於 plugin UI event；設定 plugin synchronization context，讓後續 await 回到 UI；不是 worker→UI 切換 API |
+| `RunOnUiAsync(Func<Task>)` | Task | 用於 plugin UI event；設定 plugin synchronization context，讓後續 await 回到 UI；不是 worker→UI 切換 API |
 | Dispose() | void | SDK 內部也會清理註冊；作者不可提早 Dispose 主機 context |
 
 NotificationKind: Information=0、Success=1、Warning=2、Error=3。DialogResult: None=0、Primary=1、Secondary=2。取消或關閉 dialog 不代表 Primary。每個 plugin 同時間只能有一個 SDK dialog。
@@ -66,7 +66,7 @@ public override void OnLoad(PluginContext context)
 }
 ```
 
-PluginSetting<T> 中，Name 是設定名稱；Value 同步讀取 cache；SetValueAsync(T) 等待寫入磁碟、更新 cache 與通知完成；ResetAsync() 還原註冊的預設值；Subscribe(Action) 訂閱已持久化的變更並回傳 IDisposable。只有 active 時可寫入。不要在 OnInstall/OnLoad 隨意寫入；安裝遷移的私人資料請用 DataDirectory。外掛內的名稱不分大小寫，重複註冊會失敗。上限：128 個設定、32 個 observer。
+`PluginSetting<T>` 中，Name 是設定名稱；Value 同步讀取 cache；SetValueAsync(T) 等待寫入磁碟、更新 cache 與通知完成；ResetAsync() 還原註冊的預設值；Subscribe(Action) 訂閱已持久化的變更並回傳 IDisposable。只有 active 時可寫入。不要在 OnInstall/OnLoad 隨意寫入；安裝遷移的私人資料請用 DataDirectory。外掛內的名稱不分大小寫，重複註冊會失敗。上限：128 個設定、32 個 observer。
 
 ```csharp
 IDisposable subscription = counter.Subscribe(() => countText.Text = counter.Value.ToString());
@@ -178,7 +178,7 @@ MIDL 的 14 個介面與 IID 定義在 HutaoPlugin.idl。公開參數使用 WinR
 | IPluginContext | PluginId/Name/Version、PackageDirectory/DataDirectory、AbiMajor/ApiMinor、Settings/Notifications/Dispatcher/Dialogs/Contributions/Ui、Log、GetService(Guid) | 主機提供的受限 context |
 | IPluginSettings | RegisterInt32/Boolean/String、GetInt32/Boolean/String、SetInt32/Boolean/StringAsync、ResetAsync、Subscribe | Settings；Set/Reset 回傳 IAsyncAction |
 | IPluginNotifications | Show(kind,message) | Notifications |
-| IPluginDialogs | ShowMessageAsync(title,message,primary,secondary) | IAsyncOperation<DialogResult> |
+| IPluginDialogs | ShowMessageAsync(title,message,primary,secondary) | `IAsyncOperation<DialogResult>` |
 | IPluginDispatcher | HasThreadAccess、InvokeAsync(IPluginAction) | Worker → UI 唯一 ABI entry |
 | IPluginAction | Invoke() | 排程的同步 callback |
 | IPluginContributions | RegisterCommand、RegisterNavigationItem、RegisterView | 回傳 IPluginRegistration |
