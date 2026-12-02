@@ -16,3 +16,16 @@ description: このページには、Snap Hutaoプロジェクトの開発に関
 :::
 
 <Catalog />
+
+## プラグイン開発 (SDK 2.0)
+
+- [最初のプラグインを作成する](./PluginSDK2-GettingStarted.md)
+- [プラグインのアーキテクチャ](./PluginSDK2-Architecture.md)
+- [プラグインに機能を追加する](./PluginSDK2-Cookbook.md)
+- [API リファレンス](./PluginSDK2-API.md)
+- [プラグイン パッケージ形式](./PluginSDK2-Packages.md)
+- [XAML ページを開発する](./PluginSDK2-Xaml.md)
+- [SDK 1.x から移行する](./PluginSDK2-Migration.md)
+- [ホスト サービスを定義する](./PluginSDK2-Authoring.md)
+- [プラグインをビルドしてテストする](./PluginSDK2-Testing.md)
+- [トラブルシューティング](./PluginSDK2-EngineeringNotes.md)

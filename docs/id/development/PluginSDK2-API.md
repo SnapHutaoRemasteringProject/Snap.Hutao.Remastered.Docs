@@ -1,216 +1,309 @@
-# Referensi API SDK 2.0
+---
+title: "Referensi API"
+description: "Referensi ini menjelaskan antarmuka publik `Snap.Hutao.Plugin.Contracts`, pembungkus SDK C#, dan layanan host. Deklarasi ditentukan dalam IDL dan kode sumber SDK."
+dir:
+  order: 13
+---
 
-Referensi ini mengikuti HutaoPlugin.idl, C# PluginContext.cs / PluginSettings.cs / HutaoPlugin.cs, serta PluginHostContext.cs pada host produksi. Versi produk SDK 2.0 berbeda dari ABI major 1 / minor 0. ABI adalah interface biner antara DLL dan host; refactor proyek C# atau C++ tidak boleh mengubah IID yang sudah ada atau urutan metode vtable.
+# Referensi API
 
-Baca [Arsitektur dan Model Pengembangan](PluginSDK2-Architecture.md) untuk hubungan ABI, NuGet, host, dan plugin. [Engineering Notes](PluginSDK2-EngineeringNotes.md) menjelaskan masalah historis threading, marshaling, XAML, dan build.
+Referensi ini menjelaskan antarmuka publik `Snap.Hutao.Plugin.Contracts`, pembungkus SDK C#, dan layanan host. Deklarasi ditentukan dalam IDL dan kode sumber SDK.
 
-Perbandingan kode API lama dan baru ada di [Migration](PluginSDK2-Migration.md). [Panduan Pengembangan XAML](PluginSDK2-Xaml.md) berisi contoh UI lengkap dan penjelasan XBF/PRI. Library ekstensi game adalah contribution yang dideklarasikan di [Packages](PluginSDK2-Packages.md); library tersebut tidak menambah ABI kendali proses umum.
+## Gambaran umum
 
-Layanan bisnis baru didefinisikan melalui C# Authoring; lihat [API bisnis C# First](PluginSDK2-Authoring.md). C# `Context.GamePath` mengembalikan `IHutaoGamePathService?`; C++ memakai `GetService(guid_of<IHutaoGamePathService>())`. `LocateAsync()` memerlukan capability game-path dan active UI STA, memanggil layanan aplikasi yang sebenarnya, lalu mengembalikan string kosong jika lokasi tidak ditemukan.
+| Anggota | Deskripsi |
+| --- | --- |
+| [IPluginAction](#ipluginaction) | Menjalankan aksi sinkron pada dispatcher UI. |
+| [IPluginCommand](#iplugincommand) | Menjalankan perintah terdaftar. |
+| [IPluginView](#ipluginview) | Menyediakan UIElement dan callback penutupan. |
+| [IPluginViewFactory](#ipluginviewfactory) | Membuat tampilan berdasarkan ID. |
+| [IPluginRegistration](#ipluginregistration) | Mencabut pendaftaran atau langganan. |
+| [IPluginSettingObserver](#ipluginsettingobserver) | Menerima perubahan pengaturan tersimpan. |
+| [IPluginSettings](#ipluginsettings) | Mendaftarkan, membaca, menulis, mereset, dan mengamati pengaturan. |
+| [IPluginNotifications](#ipluginnotifications) | Menampilkan notifikasi host. |
+| [IPluginDispatcher](#iplugindispatcher) | Memeriksa akses thread dan menjadwalkan aksi. |
+| [IPluginDialogs](#iplugindialogs) | Menampilkan dialog pesan dan mengembalikan pilihan. |
+| [IPluginContributions](#iplugincontributions) | Mendaftarkan perintah, navigasi, dan factory tampilan. |
+| [IPluginUi](#ipluginui) | Memuat atau parse XAML lepas. |
+| [IPluginContext](#iplugincontext) | Menyediakan metadata plugin, direktori, dan layanan host. |
+| [IHutaoPlugin](#ihutaoplugin) | Mendefinisikan siklus hidup instans plugin. |
 
-## 1. Lifecycle dan threading
+## IPluginAction
 
-| Callback | Kapan dijalankan | Yang dapat dilakukan |
-|---|---|---|
-| OnLoad(context) | Setiap instance baru, setelah export berhasil | Simpan context, daftarkan setting default, baca setting, log, daftarkan contribution sementara; notifikasi ditahan sampai enable |
-| OnInstall() | Setelah OnLoad pertama berhasil jika hash paket belum memiliki marker instalasi selesai | Inisialisasi data privat dan jalankan migrasi idempotent; jangan daftarkan contribution |
-| OnEnable() | Setelah OnLoad dan OnInstall opsional berhasil | Daftarkan view, navigasi, command; host memvalidasi viewId dan menampilkannya setelah commit |
-| OnDisable() | Disable, shutdown normal, atau kegagalan enable parsial | Cabut token, lepas langganan event, batalkan pekerjaan, lepaskan objek; jangan membuat view atau dialog |
-| OnUninstall() | Uninstall instance aktif saat ini, setelah OnDisable | Bersihkan bisnis; kebijakan default host mempertahankan data pengguna; uninstall plugin disabled tidak menjalankan ulang DLL |
+Menjalankan aksi sinkron pada dispatcher UI.
 
-Callback lifecycle bukan Windows DLLMain. Host memanggil semua callback pada UI STA (Single-Threaded Apartment) utama. Marker sukses dicatat setelah OnInstall berhasil; crash proses tidak menjamin efek samping file/network pihak ketiga tepat sekali, jadi operasi install harus idempotent. Jangan melempar exception C++/CLR melintasi batas native. C++/WinRT dan CsWinRT mengubah kegagalan menjadi HRESULT; host mencatat error dan melakukan cleanup.
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d451`
 
-Lifecycle view: RegisterView hanya mendaftarkan factory. Saat navigasi, host memanggil CreateView(viewId), membaca Element, lalu menaruhnya di ContentControl. Saat keluar dari view, host memanggil OnClosing sebelum menghapus elemen dari visual tree. Satu sesi plugin dapat memiliki paling banyak satu view yang di-host pada waktu bersamaan. Jangan mengakses XamlRoot yang belum tersedia dari OnLoad atau menempatkan UIElement yang sama di beberapa parent.
-
-## 2. Facade C#
-
-`HutaoPlugin` adalah class abstrak yang diwarisi author plugin. `Context` tersedia setelah OnLoad dimulai; objek ini tidak dikirim melintasi ABI. `PluginExport.Create<T>(uint, nint*)` menginisialisasi ComWrappers sisi plugin, membuat T, dan mengekspor IHutaoPlugin; T harus mempunyai constructor publik tanpa parameter. DLL wajib mengekspor HutaoPluginCreate. Jika berhasil, `result` adalah IInspectable dengan satu reference milik pemanggil, lalu dilepas oleh host.
-
-### PluginContext
-
-| Member | Return / parameter | Batasan dan kegunaan |
-|---|---|---|
-| PluginId, PluginName, PluginVersion | string | Metadata manifest |
-| PackageDirectory | string | Workspace hasil ekstraksi tervalidasi; anggap read-only; bukan penyimpanan persisten |
-| DataDirectory | string | Direktori data persisten privat plugin |
-| ApiMinor | uint | ABI minor host saat ini = 0 |
-| Settings | PluginSettings | Memerlukan capability settings |
-| HasThreadAccess | bool | Tersedia di callback UI; di worker gunakan dispatcher yang telah ditangkap sebelumnya |
-| Log(kind,message) | void | Log pada UI STA; tidak memerlukan izin notifications |
-| Notify(kind,message) | void | Memerlukan notifications; ditahan selama aktivasi dan ditampilkan host saat active |
-| LoadXaml(relativePath) | UIElement | Perlu xaml + loose; file harus .xaml yang dideklarasikan manifest |
-| ParseXaml(markup) | UIElement | Perlu xaml + loose; diproses host XamlReader.Load; maksimum 1 MiB |
-| ShowMessageAsync(title,message,primaryText="OK",secondaryText="Cancel") | `Task<DialogResult>` | Memerlukan dialogs dan status active; XamlRoot disediakan host; mengembalikan pilihan pengguna |
-| RegisterView(id,factory) | IDisposable | Perlu navigation; mendaftarkan `Func<PluginView>`; viewId unik di dalam plugin |
-| RegisterNavigationItem(id,title,iconGlyph,viewId) | IDisposable | Perlu navigation; merujuk viewId yang sudah terdaftar; iconGlyph satu Unicode scalar atau kosong |
-| RegisterCommand(id,title,execute) | IDisposable | Perlu commands; execute adalah `Func<Task>`; jangan memulai pekerjaan panjang yang tidak di-await |
-| CaptureDispatcher() | PluginDispatcher | Panggil hanya di thread UI; menghasilkan dispatcher yang dapat dibawa ke worker |
-| InvokeAsync(Action) | Task | Dari UI masuk ke callback dispatcher; worker wajib memakai PluginDispatcher yang sudah ditangkap |
-| `RunOnUiAsync(Func<Task>)` | Task | Untuk event UI plugin; memasang synchronization context plugin agar await berikutnya kembali ke UI; bukan API perpindahan worker-ke-UI |
-| Dispose() | void | SDK juga membersihkan registrasi secara internal; author jangan Dispose context host lebih awal |
-
-NotificationKind: Information=0, Success=1, Warning=2, Error=3. DialogResult: None=0, Primary=1, Secondary=2. Membatalkan atau menutup dialog tidak berarti Primary. Setiap plugin hanya boleh membuka satu dialog SDK pada satu waktu.
-
-### Settings
-
-Yang didukung hanya int (Int32), bool (Boolean), dan string (String). Daftarkan nilai default di OnLoad:
-
-```csharp
-private PluginSetting<int> counter = null!;
-private PluginSetting<string> message = null!;
-
-public override void OnLoad(PluginContext context)
+```idl
+interface IPluginAction
 {
-    counter = context.Settings.Register("Counter", 0, "Number of clicks");
-    message = context.Settings.Register("Message", "Default Message", "Saved message");
+        void Invoke();
 }
 ```
 
-Di `PluginSetting<T>`, Name adalah nama setting; Value membaca cache secara sinkron; SetValueAsync(T) menunggu penulisan disk, pembaruan cache, dan notifikasi; ResetAsync() mengembalikan default terdaftar; Subscribe(Action) mengamati perubahan yang sudah disimpan dan mengembalikan IDisposable. Penulisan hanya diizinkan saat active. Jangan menulis sembarang nilai di OnInstall/OnLoad; gunakan DataDirectory untuk data migrasi instalasi privat. Nama case-insensitive di dalam plugin dan registrasi duplikat gagal. Batas: 128 setting dan 32 observer.
+## IPluginCommand
 
-```csharp
-IDisposable subscription = counter.Subscribe(() => countText.Text = counter.Value.ToString());
-await counter.SetValueAsync(counter.Value + 1);
-await counter.ResetAsync();
-// Saat halaman ditutup:
-subscription.Dispose();
+Menjalankan perintah terdaftar.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d452`
+
+```idl
+interface IPluginCommand
+{
+        Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
+}
 ```
 
-File persisten berada di `Plugins/<id>/<name>.json`. Setiap file berisi primitive JSON mentah, bukan objek JSON yang diserialisasi sebagai string. Setting lama dengan nama dan tipe sama akan dibaca. Ketidakcocokan tipe memakai default dan menulis log. Reset menulis file kosong sebagai marker pembersihan kompatibel ke belakang. Penulisan berjalan di background host; Value tidak berubah sebelum berhasil. Jangan mengedit file setting langsung dari plugin karena akan melewati cache, observer, dan serialisasi.
+## IPluginView
 
-### Pekerjaan background dan thread UI
+Menyediakan UIElement dan callback penutupan.
 
-Dua DLL Native AOT independen—plugin dan host—memiliki runtime .NET masing-masing. Windows DispatcherQueue adalah objek native dan dapat dibagi, tetapi SynchronizationContext.Current milik runtime terkelola masing-masing. SDK membentuk context sisi plugin saat masuk ke C# dari callback ABI dan memasangnya kembali pada tiap callback Post. Jangan memakai ConfigureAwait(false) pada jalur yang masih perlu mengakses layanan host.
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d453`
 
-```csharp
-private async Task ExecuteAsync()
+```idl
+interface IPluginView
 {
-    PluginDispatcher dispatcher = Context.CaptureDispatcher();
-    string dataDir = Context.DataDirectory; // Baca string biasa di UI
-    await Task.Run(async () =>
+        Microsoft.UI.Xaml.UIElement Element { get; };
+        void OnClosing();
+}
+```
+
+## IPluginViewFactory
+
+Membuat tampilan berdasarkan ID.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d454`
+
+```idl
+interface IPluginViewFactory
+{
+        IPluginView CreateView(String viewId);
+}
+```
+
+## IPluginRegistration
+
+Mencabut pendaftaran atau langganan.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d455`
+
+```idl
+interface IPluginRegistration
+{
+        void Revoke();
+}
+```
+
+## IPluginSettingObserver
+
+Menerima perubahan pengaturan tersimpan.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d456`
+
+```idl
+interface IPluginSettingObserver
+{
+        void OnChanged(String name);
+}
+```
+
+## IPluginSettings
+
+Mendaftarkan, membaca, menulis, mereset, dan mengamati pengaturan.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d457`
+
+```idl
+interface IPluginSettings
+{
+        void RegisterInt32(String name, Int32 defaultValue, String description);
+        void RegisterBoolean(String name, Boolean defaultValue, String description);
+        void RegisterString(String name, String defaultValue, String description);
+        Int32 GetInt32(String name);
+        Boolean GetBoolean(String name);
+        String GetString(String name);
+        Windows.Foundation.IAsyncAction SetInt32Async(String name, Int32 newValue);
+        Windows.Foundation.IAsyncAction SetBooleanAsync(String name, Boolean newValue);
+        Windows.Foundation.IAsyncAction SetStringAsync(String name, String newValue);
+        Windows.Foundation.IAsyncAction ResetAsync(String name);
+        IPluginRegistration Subscribe(IPluginSettingObserver observer);
+}
+```
+
+## IPluginNotifications
+
+Menampilkan notifikasi host.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d458`
+
+```idl
+interface IPluginNotifications
+{
+        void Show(NotificationKind kind, String message);
+}
+```
+
+## IPluginDispatcher
+
+Memeriksa akses thread dan menjadwalkan aksi.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d459`
+
+```idl
+interface IPluginDispatcher
+{
+        Boolean HasThreadAccess { get; };
+        Windows.Foundation.IAsyncAction InvokeAsync(IPluginAction action);
+}
+```
+
+## IPluginDialogs
+
+Menampilkan dialog pesan dan mengembalikan pilihan.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45a`
+
+```idl
+interface IPluginDialogs
+{
+        Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
+}
+```
+
+## IPluginContributions
+
+Mendaftarkan perintah, navigasi, dan factory tampilan.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45b`
+
+```idl
+interface IPluginContributions
+{
+        IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
+        IPluginRegistration RegisterNavigationItem(String itemId, String title, String iconGlyph, String viewId);
+        IPluginRegistration RegisterView(String viewId, IPluginViewFactory factory);
+}
+```
+
+## IPluginUi
+
+Memuat atau parse XAML lepas.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45c`
+
+```idl
+interface IPluginUi
+{
+        Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
+        Microsoft.UI.Xaml.UIElement ParseXaml(String markup);
+}
+```
+
+## IPluginContext
+
+Menyediakan metadata plugin, direktori, dan layanan host.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45d`
+
+```idl
+interface IPluginContext
+{
+        String PluginId { get; };
+        String PluginName { get; };
+        String PluginVersion { get; };
+        String PackageDirectory { get; };
+        String DataDirectory { get; };
+        UInt32 AbiMajor { get; };
+        UInt32 ApiMinor { get; };
+        IPluginSettings Settings { get; };
+        IPluginNotifications Notifications { get; };
+        IPluginDispatcher Dispatcher { get; };
+        IPluginDialogs Dialogs { get; };
+        IPluginContributions Contributions { get; };
+        IPluginUi Ui { get; };
+        void Log(NotificationKind severity, String message);
+        Object GetService(Guid serviceId);
+}
+```
+
+## IHutaoPlugin
+
+Mendefinisikan siklus hidup instans plugin.
+
+IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45e`
+
+```idl
+interface IHutaoPlugin
+{
+        void OnLoad(IPluginContext context);
+        void OnInstall();
+        void OnEnable();
+        void OnDisable();
+        void OnUninstall();
+}
+```
+
+## NotificationKind / DialogResult
+
+```idl
+enum NotificationKind { Information = 0, Success = 1, Warning = 2, Error = 3 };
+enum DialogResult { None = 0, Primary = 1, Secondary = 2 };
+```
+
+## IHutaoGamePathService
+IHutaoGamePathService.LocateAsync memerlukan game-path dan sesi UI aktif. Mengembalikan path yang ditemukan; string kosong berarti belum ditemukan. Panggilan dapat memperbarui konfigurasi path host. C# memakai Context.GamePath, C++ mencari berdasarkan IID dan melakukan cast. Layanan yang tidak tersedia mengembalikan null. PrototypeHost memberi path fixture; aplikasi memakai layanan nyata.
+```csharp
+using System.Runtime.InteropServices;
+using Windows.Foundation;
+
+namespace Snap.Hutao.Plugin.Services
+{
+    // Public ABI. The host supplies a service instance; this is not an activatable class.
+    [Guid("7BB6A48C-5F18-49EA-BF34-0AE91C2DF587")]
+    public interface IHutaoGamePathService
     {
-        // Worker: hanya data biasa dan I/O; jangan akses Context, kontrol, atau Settings.
-        string text = await File.ReadAllTextAsync(Path.Combine(dataDir, "message.txt"));
-        await dispatcher.InvokeAsync(() => Context.Log(NotificationKind.Information, text));
-    });
-    // Seharusnya tetap di UI STA (SDK synchronization context melanjutkan di sini).
-    await Context.ShowMessageAsync("Plugin", "Completed");
-}
-```
-
-Dispatcher.InvokeAsync(Action) menjamin callback berjalan di UI; ini tidak membuat kode worker setelah pemanggilan itu berjalan di UI. Worker harus memakai `dispatcher.HasThreadAccess` yang telah ditangkap; jangan mengakses `Context.Dispatcher` dari worker untuk mendapatkan layanan. Layanan SDK default-nya UI STA; thread salah mengembalikan RPC_E_WRONG_THREAD 0x8001010E. Jangan menghindari pemeriksaan dengan menghapus validasi thread, memblokir UI, memakai Wait/Result sinkron, atau mengambil pointer internal.
-
-Event WinUI seperti Click dan Command mungkin tidak melalui adapter ABI SDK. Bungkus event handler async dengan Context.RunOnUiAsync dan tangani exception di dalamnya. Saat halaman ditutup, lepaskan handler, cabut observer, dan batalkan pekerjaan milik plugin. SDK tidak dapat membatalkan Task pihak ketiga secara paksa; buat pekerjaan merespons shutdown dan periksa apakah halaman sudah ditutup saat pekerjaan selesai.
-
-## 3. Tiga mode UI yang didukung dan satu eksperimen
-
-| ui.mode | UI yang diizinkan | Catatan |
-|---|---|---|
-| none | Jangan daftarkan navigasi atau view | Command dan setting boleh |
-| programmatic | Buat kontrol built-in seperti Button / StackPanel | Tanpa capability xaml |
-| loose | Kontrol programmatic, LoadXaml/ParseXaml | Perlu capability xaml; XAML loose tidak memakai x:Class atau event hasil kompilasi |
-| compiled | WinUI runtime component + PRI komponen dengan XBF tertanam | C++ sudah diuji di PrototypeHost; terintegrasi pada host produksi tetapi belum diverifikasi; C# compiled belum diimplementasikan |
-
-### Loose XAML (.xaml)
-
-Ekstensi standar bukan berarti file dikompilasi: proyek C# menonaktifkan EnableDefaultPageItems dan memasukkannya sebagai None; proyek C++ memakai None, bukan Page. SDK 2.0 `LoadXaml` hanya menerima `.xaml`, bukan format lama `.hxaml`.
-
-```xml
-<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Button x:Name="RunButton" Content="Run"/>
-</StackPanel>
-```
-
-Taruh file di `staging/views/Main.xaml`, lalu panggil `Context.LoadXaml("views/Main.xaml")`. XamlReader.Load mengembalikan kontrol native yang diproyeksikan melintasi WinRT ABI sebagai UIElement. C# Native AOT dapat memangkas proyeksi untuk tipe target dinamis; beri anotasi pada metode yang melakukan cast dengan tipe target:
-
-```csharp
-[WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
-[WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
-private PluginView CreateView()
-{
-    FrameworkElement root = (FrameworkElement)Context.LoadXaml("views/Main.xaml");
-    Button button = (Button)root.FindName("RunButton");
-    void Click(object sender, RoutedEventArgs e) => Context.Notify(NotificationKind.Success, "Run");
-    button.Click += Click;
-    return new(root, () => button.Click -= Click);
-}
-```
-
-DynamicWindowsRuntimeCast adalah atribut CsWinRT yang mempertahankan metadata cast runtime class saat trimming; bukan pengganti cast C# biasa. Jangan suppress CsWinRT1034. x:Name/FindName bekerja pada namescope yang sama. XAML loose tidak dapat mengandalkan `Click="Handler"` hasil XAML compiler atau x:Bind.
-
-### Binding / MVVM C# AOT
-
-Binding membaca properti C# melalui ICustomPropertyProvider; berbeda dari x:Bind, Binding bukan kode hasil kompilasi. ViewModel C# AOT buatan sendiri harus partial dan diberi `[WinRT.GeneratedBindableCustomProperty]`. Implementasikan INotifyPropertyChanged untuk notifikasi properti. Implementasi ICommand juga sebaiknya partial agar CsWinRT menghasilkan ABI wrapper-nya. Jangan mengandalkan reflection untuk menemukan properti. `samples/CSharpAot/SampleViewModel.cs` dan `BindingPage.xaml` berisi contoh lengkap (Counter OneWay, Message TwoWay dengan UpdateSourceTrigger=PropertyChanged, command Increment/Save, dan cleanup). Pengeditan TwoWay hanya mengubah draft; Save menyimpan secara eksplisit.
-
-```csharp
-[WinRT.GeneratedBindableCustomProperty]
-public sealed partial class Model : System.ComponentModel.INotifyPropertyChanged
-{
-    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
-    private string message = "";
-    public string Message
-    {
-        get => message;
-        set
-        {
-            if (message == value) return;
-            message = value;
-            PropertyChanged?.Invoke(this, new(nameof(Message)));
-        }
+        // Empty string means the host service cannot locate the game.
+        // The operation may synchronize the host's detected game path.
+        IAsyncOperation<string> LocateAsync();
     }
 }
 ```
 
-Saat `root.DataContext = model`, WinUI native mengakses Model melalui CCW (COM Callable Wrapper) sisi plugin; host tidak perlu mengetahui tipe CLR Model. Implementasi ini masih memerlukan verifikasi nyata lintas runtime AOT independen; dukungan semua Binding, converter, dan template belum dapat dijanjikan. UI berbasis event adalah baseline terpisah, bukan bukti Binding berhasil.
+## PluginContext (C#)
 
-### Eksperimen XAML compiled
+| Anggota | WinRT |
+| --- | --- |
+| `PluginId / PluginName / PluginVersion / PackageDirectory / DataDirectory / ApiMinor` | `IPluginContext` |
+| `Settings / PluginSetting<T>` | `IPluginSettings` |
+| `Log(kind, message)` | `IPluginContext.Log` |
+| `Notify(kind, message)` | `IPluginNotifications.Show` |
+| `ShowMessageAsync(title, message, primaryText, secondaryText)` | `IPluginDialogs.ShowMessageAsync` |
+| `RegisterView / RegisterNavigationItem / RegisterCommand` | `IPluginContributions` |
+| `LoadXaml / ParseXaml` | `IPluginUi` |
+| `CaptureDispatcher / InvokeAsync / RunOnUiAsync / HasThreadAccess` | `IPluginDispatcher` |
+| `GamePath` | `IPluginContext.GetService` |
 
-Page runtime-component C++ memakai IDL normal, x:Class, x:Bind, Connect/GetBindingConnector hasil compiler, dan InitializeComponent. XBF tertanam di PRI komponen; XBF tidak didistribusikan terpisah. Kedua host memakai PluginPriResources yang sama: ResourceManagerRequested menyambungkan MRT manager biasa, sedangkan ResourceNotFound mengarahkan resource komponen yang tidak ditemukan ke PRI-nya lalu mengembalikan EmbeddedData. PrototypeHost menggunakan AddOtherProvider hasil generate; host produksi mempertahankan pembuatan provider otomatis dan mengimplementasikan IXamlMetadataProvider secara eksplisit untuk menambah pencarian provider plugin. Page PRI C++, Click, dan Exercise ABI memiliki laporan sukses dari pengguna; build produksi, kedua konfigurasi release, dan seluruh perilaku resource masih perlu diverifikasi. Template compiled C# menggunakan routing PRI dan interface aktivasi WinRT yang sama; lihat [Panduan XAML](PluginSDK2-Xaml.md).
 
-## 4. Referensi ABI C++/WinRT
+## Keterangan
 
-Empat belas interface dan IID dari MIDL didefinisikan dalam HutaoPlugin.idl. Parameter publik menggunakan WinRT String/Guid/Boolean/Int32/UInt32/IInspectable, UIElement, atau tipe async WinRT. Jangan melewatkan std::string, pointer C++, .NET Task, GCHandle, atau alamat objek terkelola melintasi ABI.
+Pengaturan mendukung Int32, Boolean, dan String. Daftarkan saat OnLoad; tulis dan reset pada sesi aktif. Nilai disimpan di `Plugins/<id>/<name>.json`; nama tidak peka huruf besar-kecil dan tipe yang cocok memakai nilai lama. Batas per plugin: 128 pengaturan, 32 observer, 16 tampilan, 16 navigasi, dan 64 perintah.
 
-| Interface | Metode/properti | Kegunaan |
-|---|---|---|
-| IHutaoPlugin | OnLoad/OnInstall/OnEnable/OnDisable/OnUninstall | Lifecycle instance entry |
-| IPluginContext | PluginId/Name/Version, PackageDirectory/DataDirectory, AbiMajor/ApiMinor, Settings/Notifications/Dispatcher/Dialogs/Contributions/Ui, Log, GetService(Guid) | Context terbatas dari host |
-| IPluginSettings | RegisterInt32/Boolean/String, GetInt32/Boolean/String, SetInt32/Boolean/StringAsync, ResetAsync, Subscribe | Setting; Set/Reset mengembalikan IAsyncAction |
-| IPluginNotifications | Show(kind,message) | Notifikasi |
-| IPluginDialogs | ShowMessageAsync(title,message,primary,secondary) | `IAsyncOperation<DialogResult>` |
-| IPluginDispatcher | HasThreadAccess, InvokeAsync(IPluginAction) | Satu-satunya entry ABI worker → UI |
-| IPluginAction | Invoke() | Callback sinkron terjadwal |
-| IPluginContributions | RegisterCommand, RegisterNavigationItem, RegisterView | Mengembalikan IPluginRegistration |
-| IPluginRegistration | Revoke() | Pencabutan idempotent di UI STA |
-| IPluginViewFactory | CreateView(viewId) | Mengembalikan IPluginView |
-| IPluginView | Element, OnClosing | UIElement nyata dan cleanup saat tutup |
-| IPluginCommand | ExecuteAsync(commandId) | Mengembalikan IAsyncAction |
-| IPluginSettingObserver | OnChanged(name) | Observer setting persisten |
-| IPluginUi | LoadXaml(relativePath), ParseXaml(markup) | Loose XAML |
+Host memanggil metode siklus hidup pada single-threaded apartment (STA) UI. Setelah OnLoad berhasil, OnInstall dapat berjalan, disusul OnEnable. Penonaktifan mencabut kontribusi; DLL tetap dipetakan hingga proses keluar. Penghapusan paket nonaktif menghapus berkas. Saat navigasi, host memanggil factory tampilan dan OnClosing sebelum melepas pohon kontrol.
 
-GetService hanya mengenali IID layanan yang diizinkan di atas; Guid tak dikenal mengembalikan null. Memperoleh layanan tidak melewati validasi capability dan fase. Jangan meng-query IServiceProvider, Window, ViewModel, IMessenger, database, atau interface game-injection aplikasi. WinRT QI (QueryInterface) bukan batas keamanan; host memvalidasi izin kembali saat pemanggilan.
+Ambil `CaptureDispatcher()` (C++: `context.Dispatcher()`) di thread UI sebelum memulai pekerjaan latar belakang. Proses data biasa di worker dan jalankan callback UI dengan `InvokeAsync`. Untuk event asinkron WinUI C#, panggil `RunOnUiAsync` dari thread UI guna memasang synchronization context plugin. Host dan plugin Native AOT memiliki runtime terkelola serta synchronization context terpisah.
 
-```cpp
-auto settings = context.Settings();
-settings.RegisterInt32(L"Counter", 0, L"Clicks");
-// active:
-co_await settings.SetInt32Async(L"Counter", settings.GetInt32(L"Counter") + 1);
-auto dispatcher = context.Dispatcher();
-winrt::apartment_context ui;
-co_await winrt::resume_background();
-// action mengimplementasikan IPluginAction dan merupakan objek WinRT agile
-co_await dispatcher.InvokeAsync(action);
-co_await ui;
-auto result = co_await context.Dialogs().ShowMessageAsync(L"Plugin", L"Done", L"OK", L"Cancel");
-```
+Plugin menjalankan kode native dengan hak proses host. Deklarasi kapabilitas mengotorisasi layanan SDK; digest memverifikasi integritas. Instal paket dari penerbit tepercaya. Baca sumber daya dari `PackageDirectory` dan simpan data persisten di `DataDirectory`.
 
-Contoh coroutine, IPluginAction, token registrasi, dan get_strong lengkap ada di `samples/CppCore/TestPlugin.cpp`. Pertahankan lifetime objek melintasi suspend coroutine. Worker tidak memakai Context. Callback dan Dispatcher harus mendukung IAgileObject (objek yang dapat dipakai lintas COM apartment) atau skema marshaling yang telah diverifikasi. Jangan memblokir UI sambil menunggu co_await.
+## Kode sumber
 
-## 5. Error dan batasan
+- [`contracts/HutaoPlugin.idl`](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/dev/src/Snap.Hutao.Plugin.SDK/contracts/HutaoPlugin.idl)
+- [`libraries/Snap.Hutao.Plugin.SDK/PluginContext.cs`](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/dev/src/Snap.Hutao.Plugin.SDK/libraries/Snap.Hutao.Plugin.SDK/PluginContext.cs)
+- [`libraries/Snap.Hutao.Plugin.SDK/PluginSettings.cs`](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/dev/src/Snap.Hutao.Plugin.SDK/libraries/Snap.Hutao.Plugin.SDK/PluginSettings.cs)
+- [`contracts/Services/IHutaoGamePathService.cs`](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/dev/src/Snap.Hutao.Plugin.SDK/contracts/Services/IHutaoGamePathService.cs)
 
-- Empat belas IID inti tetap bersumber dari IDL. Interface bisnis baru bersumber dari C# Authoring, menggunakan IID stabil eksplisit, dan tidak boleh mengurutkan ulang interface yang sudah ada.
-- Error HRESULT: argumen entry tidak valid, ABI mismatch, izin, thread, dan resource diubah menjadi exception bahasa oleh proyeksi hasil generate. Gunakan hresult_error / check_hresult di C++, exception dan Task di C#. Pertahankan pesan asli pada batas plugin dan event handler.
-- Contribution: setiap plugin dapat mendaftarkan 16 view, 16 item navigasi, dan 64 command. ID lokal maksimal 64 karakter ASCII, diawali huruf/angka, berikutnya boleh ._-, dan case-insensitive. Judul 1–128 karakter; glyph navigasi satu Unicode scalar atau kosong.
-- Residency modul: dalam satu proses, satu ID hanya boleh merujuk versi, path, dan hash yang sama. Disable mencabut contribution, bukan unload DLL. Modul yang gagal dikarantina sampai proses berikutnya dimulai. Kode native bukan sandbox keamanan.
-- Source of truth: HutaoPlugin.idl, HutaoPlugin.hpp, dan facade C# SDK. Dokumen ini tidak menambahkan layanan host yang belum diimplementasikan.
+## Lihat juga
+
+- [Arsitektur plugin](./PluginSDK2-Architecture.md)
+- [Menambahkan fitur plugin](./PluginSDK2-Cookbook.md)
+- [Format paket plugin](./PluginSDK2-Packages.md)
+- [Mendefinisikan layanan host](./PluginSDK2-Authoring.md)
