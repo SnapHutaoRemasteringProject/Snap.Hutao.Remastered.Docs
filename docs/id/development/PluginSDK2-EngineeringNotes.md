@@ -1,8 +1,7 @@
 ---
 title: "Memecahkan masalah plugin"
 description: "Diagnosis masalah build, pemuatan, threading, dan sumber daya. Mulai dari kesalahan spesifik pertama dan jalankan ulang pengujian setelah perbaikan."
-dir:
-  order: 19
+order: 19
 ---
 
 # Memecahkan masalah plugin

@@ -1,8 +1,7 @@
 ---
 title: "Arsitektur plugin"
 description: "SDK 2.0 menggunakan Windows Runtime (WinRT) sebagai antarmuka biner aplikasi (ABI) antara host dan plugin. Plugin C# Native AOT dan C++/WinRT berbagi kontrak dan format paket."
-dir:
-  order: 11
+order: 11
 ---
 
 # Arsitektur plugin

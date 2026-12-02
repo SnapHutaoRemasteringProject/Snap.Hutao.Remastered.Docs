@@ -1,8 +1,7 @@
 ---
 title: "Create your first plugin"
 description: "Create a plugin from a Visual Studio project template, publish an x64 native DLL, package it as a `.hutao` file, and open its page in Snap Hutao Remastered."
-dir:
-  order: 10
+order: 10
 ---
 
 # Create your first plugin

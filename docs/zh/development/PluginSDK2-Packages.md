@@ -1,8 +1,7 @@
 ---
 title: "插件包格式"
 description: "`.hutao` 是 ZIP 格式的插件包。根目录包含 `manifest.json`，清单记录插件标识、版本、运行时、能力和文件的 SHA-256 摘要。"
-dir:
-  order: 14
+order: 14
 ---
 
 # 插件包格式

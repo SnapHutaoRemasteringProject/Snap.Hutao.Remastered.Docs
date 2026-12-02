@@ -29,7 +29,7 @@ order: 13
 
 ## HutaoPluginCreate
 
-エントリは ABI major と出力ポインターを受け取ります。成功時は HRESULT S_OK と所有参照 1 つの IInspectable を返し、ホストが IHutaoPlugin を取得して参照を解放します。C++ は hutao::plugin::create<T>、C# は PluginExport.Create<T> を使用し、失敗を HRESULT に変換します。
+エントリは ABI major と出力ポインターを受け取ります。成功時は HRESULT S_OK と所有参照 1 つの IInspectable を返し、ホストが IHutaoPlugin を取得して参照を解放します。C++ は hutao::plugin::create&lt;T&gt;、C# は PluginExport.Create&lt;T&gt; を使用し、失敗を HRESULT に変換します。
 
 ```cpp
 HRESULT __cdecl HutaoPluginCreate(uint32_t abiMajor, IInspectable** plugin);
@@ -42,7 +42,7 @@ UI ディスパッチャーで同期操作を実行します。
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d451`
 
-```idl
+```cpp
 interface IPluginAction
 {
     void Invoke();
@@ -57,7 +57,7 @@ Invoke はディスパッチャー スレッドで同期実行します。戻る
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d452`
 
-```idl
+```cpp
 interface IPluginCommand
 {
     Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
@@ -72,7 +72,7 @@ UIElement とビュー終了コールバックを提供します。
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d453`
 
-```idl
+```cpp
 interface IPluginView
 {
     Microsoft.UI.Xaml.UIElement Element { get; };
@@ -88,7 +88,7 @@ ID でビューを生成します。
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d454`
 
-```idl
+```cpp
 interface IPluginViewFactory
 {
     IPluginView CreateView(String viewId);
@@ -101,7 +101,7 @@ interface IPluginViewFactory
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d455`
 
-```idl
+```cpp
 interface IPluginRegistration
 {
     void Revoke();
@@ -116,7 +116,7 @@ Revoke は UI STA で登録を解除し、冪等です。C# では IDisposable.D
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d456`
 
-```idl
+```cpp
 interface IPluginSettingObserver
 {
     void OnChanged(String name);
@@ -129,7 +129,7 @@ interface IPluginSettingObserver
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d457`
 
-```idl
+```cpp
 interface IPluginSettings
 {
     void RegisterInt32(String name, Int32 defaultValue, String description);
@@ -154,7 +154,7 @@ Register の name はローカル キー、defaultValue は既定値、descripti
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d458`
 
-```idl
+```cpp
 interface IPluginNotifications
 {
     void Show(NotificationKind kind, String message);
@@ -169,7 +169,7 @@ kind は通知レベル、message は表示文字列です。notifications が�
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d459`
 
-```idl
+```cpp
 interface IPluginDispatcher
 {
     Boolean HasThreadAccess { get; };
@@ -185,7 +185,7 @@ HasThreadAccess は現在スレッドの UI アクセスを示します。UI で
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45a`
 
-```idl
+```cpp
 interface IPluginDialogs
 {
     Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
@@ -200,7 +200,7 @@ title と message は内容、primaryText と secondaryText はボタン文字�
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45b`
 
-```idl
+```cpp
 interface IPluginContributions
 {
     IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
@@ -217,7 +217,7 @@ OnLoad または OnEnable で登録します。viewId は同一プラグイン�
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45c`
 
-```idl
+```cpp
 interface IPluginUi
 {
     Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
@@ -233,7 +233,7 @@ xaml と loose モードが必要です。LoadXaml はマニフェストに記�
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45d`
 
-```idl
+```cpp
 interface IPluginContext
 {
     String PluginId { get; };
@@ -262,7 +262,7 @@ AbiMajor と ApiMinor は 1 と 0 を返します。GetService(serviceId) は公
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45e`
 
-```idl
+```cpp
 interface IHutaoPlugin
 {
     void OnLoad(IPluginContext context);
@@ -275,7 +275,7 @@ interface IHutaoPlugin
 
 ## NotificationKind / DialogResult
 
-```idl
+```cpp
 enum NotificationKind { Information = 0, Success = 1, Warning = 2, Error = 3 };
 enum DialogResult { None = 0, Primary = 1, Secondary = 2 };
 ```

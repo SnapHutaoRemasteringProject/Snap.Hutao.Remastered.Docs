@@ -1,8 +1,7 @@
 ---
 title: "Mendefinisikan layanan host"
 description: "Host mengekspos layanan melalui antarmuka publik WinRT. Pengelola mendefinisikan antarmuka di proyek C# Authoring terpisah, mengimplementasikan dan menyelesaikannya berdasarkan IID."
-dir:
-  order: 17
+order: 17
 ---
 
 # Mendefinisikan layanan host

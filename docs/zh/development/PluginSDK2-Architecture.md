@@ -1,8 +1,7 @@
 ---
 title: "插件架构"
 description: "SDK 2.0 使用 Windows Runtime (WinRT) 作为宿主与插件的应用程序二进制接口 (ABI)。C# Native AOT 与 C++/WinRT 插件共享契约和包格式。"
-dir:
-  order: 11
+order: 11
 ---
 
 # 插件架构

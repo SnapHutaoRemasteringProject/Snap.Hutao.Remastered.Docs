@@ -1,8 +1,7 @@
 ---
 title: "Membuat plugin pertama"
 description: "Buat plugin dari templat proyek Visual Studio, terbitkan DLL native x64, kemas sebagai `.hutao`, lalu buka halamannya di Snap Hutao Remastered."
-dir:
-  order: 10
+order: 10
 ---
 
 # Membuat plugin pertama

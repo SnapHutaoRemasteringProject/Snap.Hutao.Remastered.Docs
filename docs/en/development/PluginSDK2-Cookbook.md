@@ -1,8 +1,7 @@
 ---
 title: "Add plugin features"
 description: "Extend the template plugin with a counter setting, a navigation item, a command, and a notification. Each capability in the manifest corresponds to a host API."
-dir:
-  order: 12
+order: 12
 ---
 
 # Add plugin features

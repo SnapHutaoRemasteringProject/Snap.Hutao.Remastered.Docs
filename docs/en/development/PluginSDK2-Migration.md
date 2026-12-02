@@ -1,8 +1,7 @@
 ---
 title: "Migrate from SDK 1.x"
 description: "SDK 2.0 replaces the SDK 1.x managed assembly loading model with native DLLs and WinRT contracts. Use a new template to migrate business logic, resources, and plugin data."
-dir:
-  order: 16
+order: 16
 ---
 
 # Migrate from SDK 1.x

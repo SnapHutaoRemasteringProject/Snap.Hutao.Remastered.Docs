@@ -1,8 +1,7 @@
 ---
 title: "最初のプラグインを作成する"
 description: "Visual Studio のプロジェクト テンプレートでプラグインを作成し、x64 ネイティブ DLL を発行して `.hutao` パッケージにまとめ、Snap Hutao Remastered でページを開きます。"
-dir:
-  order: 10
+order: 10
 ---
 
 # 最初のプラグインを作成する

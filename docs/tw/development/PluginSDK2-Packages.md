@@ -1,8 +1,7 @@
 ---
 title: "外掛程式套件格式"
 description: "`.hutao` 是 ZIP 格式的外掛程式套件。根目錄包含 `manifest.json`，資訊清單記錄識別碼、版本、執行階段、功能和檔案的 SHA-256 摘要。"
-dir:
-  order: 14
+order: 14
 ---
 
 # 外掛程式套件格式

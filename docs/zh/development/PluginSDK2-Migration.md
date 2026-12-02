@@ -1,8 +1,7 @@
 ---
 title: "从 SDK 1.x 迁移"
 description: "SDK 2.0 将 SDK 1.x 的托管程序集加载模型迁移到原生 DLL 和 WinRT 契约。使用新模板迁移业务代码、资源及插件数据。"
-dir:
-  order: 16
+order: 16
 ---
 
 # 从 SDK 1.x 迁移

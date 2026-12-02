@@ -1,8 +1,7 @@
 ---
 title: "プラグインのアーキテクチャ"
 description: "SDK 2.0 はホストとプラグインの間のアプリケーション バイナリ インターフェイス (ABI) に Windows Runtime (WinRT) を使用します。C# Native AOT と C++/WinRT はコントラクトとパッケージ形式を共有します。"
-dir:
-  order: 11
+order: 11
 ---
 
 # プラグインのアーキテクチャ

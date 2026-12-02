@@ -1,8 +1,7 @@
 ---
 title: "Build and test plugins"
 description: "Use PrototypeHost to verify ABI calls, pages, and lifecycle, then test real services and UI integration in Snap Hutao Remastered."
-dir:
-  order: 18
+order: 18
 ---
 
 # Build and test plugins

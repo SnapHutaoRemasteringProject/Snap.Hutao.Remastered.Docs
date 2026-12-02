@@ -1,8 +1,7 @@
 ---
 title: "开发 XAML 页面"
 description: "插件通过 `IPluginView` 向宿主提供 WinUI `UIElement`。选择程序式控件、松散 XAML 或编译型 XAML 来创建页面。"
-dir:
-  order: 15
+order: 15
 ---
 
 # 开发 XAML 页面

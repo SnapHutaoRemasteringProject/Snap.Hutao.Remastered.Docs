@@ -1,8 +1,7 @@
 ---
 title: "定義主機服務"
 description: "主機透過公用 WinRT 介面提供業務服務。維護者在獨立的 C# Authoring 專案定義介面，主機實作介面並依 IID（介面識別碼）分派服務。"
-dir:
-  order: 17
+order: 17
 ---
 
 # 定義主機服務

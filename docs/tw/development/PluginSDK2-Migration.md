@@ -1,8 +1,7 @@
 ---
 title: "從 SDK 1.x 移轉"
 description: "SDK 2.0 將 SDK 1.x 的 Managed 組件載入模型移轉至原生 DLL 和 WinRT 合約。使用新範本移轉業務程式碼、資源及外掛程式資料。"
-dir:
-  order: 16
+order: 16
 ---
 
 # 從 SDK 1.x 移轉

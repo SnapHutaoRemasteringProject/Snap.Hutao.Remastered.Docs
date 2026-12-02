@@ -1,8 +1,7 @@
 ---
 title: "定义宿主服务"
 description: "宿主通过公共 WinRT 接口提供业务服务。维护者在独立的 C# Authoring 项目定义接口，宿主实现接口并根据 IID（接口标识符）分发服务。"
-dir:
-  order: 17
+order: 17
 ---
 
 # 定义宿主服务

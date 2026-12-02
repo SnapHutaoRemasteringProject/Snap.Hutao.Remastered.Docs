@@ -1,8 +1,7 @@
 ---
 title: "開發 XAML 頁面"
 description: "外掛程式透過 `IPluginView` 向主機提供 WinUI `UIElement`。選擇程式碼控制項、鬆散 XAML 或編譯型 XAML 建立頁面。"
-dir:
-  order: 15
+order: 15
 ---
 
 # 開發 XAML 頁面

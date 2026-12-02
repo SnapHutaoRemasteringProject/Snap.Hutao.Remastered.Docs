@@ -1,8 +1,7 @@
 ---
 title: "Troubleshoot plugins"
 description: "Diagnose build, loading, threading, and resource issues. Start with the first specific error and rerun the corresponding test after applying a fix."
-dir:
-  order: 19
+order: 19
 ---
 
 # Troubleshoot plugins

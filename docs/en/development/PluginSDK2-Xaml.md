@@ -1,8 +1,7 @@
 ---
 title: "Develop XAML pages"
 description: "A plugin provides a WinUI `UIElement` through `IPluginView`. Create pages using programmatic controls, loose XAML, or compiled XAML."
-dir:
-  order: 15
+order: 15
 ---
 
 # Develop XAML pages

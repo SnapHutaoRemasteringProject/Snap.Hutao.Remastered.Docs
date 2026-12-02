@@ -29,7 +29,7 @@ Referensi ini menjelaskan antarmuka publik `Snap.Hutao.Plugin.Contracts`, pembun
 
 ## HutaoPluginCreate
 
-Entri menerima ABI major dan pointer output. Saat berhasil mengembalikan HRESULT S_OK serta IInspectable dengan satu referensi milik host; host mencari IHutaoPlugin dan melepas referensi. C++ memakai hutao::plugin::create<T>, C# memakai PluginExport.Create<T>; kegagalan dikonversi ke HRESULT.
+Entri menerima ABI major dan pointer output. Saat berhasil mengembalikan HRESULT S_OK serta IInspectable dengan satu referensi milik host; host mencari IHutaoPlugin dan melepas referensi. C++ memakai hutao::plugin::create&lt;T&gt;, C# memakai PluginExport.Create&lt;T&gt;; kegagalan dikonversi ke HRESULT.
 
 ```cpp
 HRESULT __cdecl HutaoPluginCreate(uint32_t abiMajor, IInspectable** plugin);
@@ -42,7 +42,7 @@ Menjalankan aksi sinkron pada dispatcher UI.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d451`
 
-```idl
+```cpp
 interface IPluginAction
 {
     void Invoke();
@@ -57,7 +57,7 @@ Menjalankan perintah terdaftar.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d452`
 
-```idl
+```cpp
 interface IPluginCommand
 {
     Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
@@ -72,7 +72,7 @@ Menyediakan UIElement dan callback penutupan.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d453`
 
-```idl
+```cpp
 interface IPluginView
 {
     Microsoft.UI.Xaml.UIElement Element { get; };
@@ -88,7 +88,7 @@ Membuat tampilan berdasarkan ID.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d454`
 
-```idl
+```cpp
 interface IPluginViewFactory
 {
     IPluginView CreateView(String viewId);
@@ -101,7 +101,7 @@ Mencabut pendaftaran atau langganan.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d455`
 
-```idl
+```cpp
 interface IPluginRegistration
 {
     void Revoke();
@@ -116,7 +116,7 @@ Menerima perubahan pengaturan tersimpan.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d456`
 
-```idl
+```cpp
 interface IPluginSettingObserver
 {
     void OnChanged(String name);
@@ -129,7 +129,7 @@ Mendaftarkan, membaca, menulis, mereset, dan mengamati pengaturan.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d457`
 
-```idl
+```cpp
 interface IPluginSettings
 {
     void RegisterInt32(String name, Int32 defaultValue, String description);
@@ -154,7 +154,7 @@ Menampilkan notifikasi host.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d458`
 
-```idl
+```cpp
 interface IPluginNotifications
 {
     void Show(NotificationKind kind, String message);
@@ -169,7 +169,7 @@ Memeriksa akses thread dan menjadwalkan aksi.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d459`
 
-```idl
+```cpp
 interface IPluginDispatcher
 {
     Boolean HasThreadAccess { get; };
@@ -185,7 +185,7 @@ Menampilkan dialog pesan dan mengembalikan pilihan.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45a`
 
-```idl
+```cpp
 interface IPluginDialogs
 {
     Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
@@ -200,7 +200,7 @@ Mendaftarkan perintah, navigasi, dan factory tampilan.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45b`
 
-```idl
+```cpp
 interface IPluginContributions
 {
     IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
@@ -217,7 +217,7 @@ Memuat atau parse XAML lepas.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45c`
 
-```idl
+```cpp
 interface IPluginUi
 {
     Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
@@ -233,7 +233,7 @@ Menyediakan metadata plugin, direktori, dan layanan host.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45d`
 
-```idl
+```cpp
 interface IPluginContext
 {
     String PluginId { get; };
@@ -262,7 +262,7 @@ Mendefinisikan siklus hidup instans plugin.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45e`
 
-```idl
+```cpp
 interface IHutaoPlugin
 {
     void OnLoad(IPluginContext context);
@@ -275,7 +275,7 @@ interface IHutaoPlugin
 
 ## NotificationKind / DialogResult
 
-```idl
+```cpp
 enum NotificationKind { Information = 0, Success = 1, Warning = 2, Error = 3 };
 enum DialogResult { None = 0, Primary = 1, Secondary = 2 };
 ```

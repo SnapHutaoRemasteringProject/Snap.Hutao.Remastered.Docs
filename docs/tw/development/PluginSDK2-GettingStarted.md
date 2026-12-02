@@ -1,8 +1,7 @@
 ---
 title: "建立第一個外掛程式"
 description: "使用 Visual Studio 專案範本建立外掛程式，將其發佈為 x64 原生 DLL，產生 `.hutao` 套件並在 Snap Hutao Remastered 中開啟外掛程式頁面。"
-dir:
-  order: 10
+order: 10
 ---
 
 # 建立第一個外掛程式

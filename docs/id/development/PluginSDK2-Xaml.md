@@ -1,8 +1,7 @@
 ---
 title: "Mengembangkan halaman XAML"
 description: "Plugin menyediakan `UIElement` WinUI melalui `IPluginView`. Buat halaman dengan kontrol programatik, XAML lepas, atau XAML terkompilasi."
-dir:
-  order: 15
+order: 15
 ---
 
 # Mengembangkan halaman XAML

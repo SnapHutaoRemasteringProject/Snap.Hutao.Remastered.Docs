@@ -1,8 +1,7 @@
 ---
 title: "Plugin package format"
 description: "A `.hutao` package is a ZIP archive. Its root `manifest.json` describes the plugin identity, version, runtime, capabilities, and SHA-256 file digests."
-dir:
-  order: 14
+order: 14
 ---
 
 # Plugin package format

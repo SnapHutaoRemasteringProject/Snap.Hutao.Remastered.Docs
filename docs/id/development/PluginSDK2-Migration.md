@@ -1,8 +1,7 @@
 ---
 title: "Migrasi dari SDK 1.x"
 description: "SDK 2.0 mengalihkan model pemuatan assembly terkelola SDK 1.x ke DLL native dan kontrak WinRT. Migrasikan logika, sumber daya, dan data menggunakan templat baru."
-dir:
-  order: 16
+order: 16
 ---
 
 # Migrasi dari SDK 1.x

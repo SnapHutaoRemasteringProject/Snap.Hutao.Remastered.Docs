@@ -1,8 +1,7 @@
 ---
 title: "XAML ページを開発する"
 description: "プラグインは `IPluginView` を通じて WinUI の `UIElement` を提供します。コードによるコントロール、ルース XAML、コンパイル済み XAML を選択します。"
-dir:
-  order: 15
+order: 15
 ---
 
 # XAML ページを開発する

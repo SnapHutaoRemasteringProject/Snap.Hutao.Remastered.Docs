@@ -1,8 +1,7 @@
 ---
 title: "Format paket plugin"
 description: "Paket `.hutao` adalah arsip ZIP. `manifest.json` di akar berisi identitas, versi, runtime, kapabilitas, dan digest SHA-256 berkas."
-dir:
-  order: 14
+order: 14
 ---
 
 # Format paket plugin

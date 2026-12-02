@@ -1,8 +1,7 @@
 ---
 title: "プラグインをビルドしてテストする"
 description: "PrototypeHost で ABI 呼び出し、ページ、ライフサイクルを確認し、Snap Hutao Remastered で実際のサービスと UI 統合をテストします。"
-dir:
-  order: 18
+order: 18
 ---
 
 # プラグインをビルドしてテストする

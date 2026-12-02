@@ -1,8 +1,7 @@
 ---
 title: "建置和測試外掛程式"
 description: "使用 PrototypeHost 驗證外掛程式的 ABI、頁面和生命週期，再於正式應用程式驗證實際服務與 UI 整合。"
-dir:
-  order: 18
+order: 18
 ---
 
 # 建置和測試外掛程式

@@ -29,7 +29,7 @@ order: 13
 
 ## HutaoPluginCreate
 
-Вход принимает ABI major и выходной указатель. При успехе возвращает HRESULT S_OK и IInspectable с одной принадлежащей ссылкой; приложение запрашивает IHutaoPlugin и освобождает ссылку. C++ использует hutao::plugin::create<T>, C# — PluginExport.Create<T>; ошибки преобразуются в HRESULT.
+Вход принимает ABI major и выходной указатель. При успехе возвращает HRESULT S_OK и IInspectable с одной принадлежащей ссылкой; приложение запрашивает IHutaoPlugin и освобождает ссылку. C++ использует hutao::plugin::create&lt;T&gt;, C# — PluginExport.Create&lt;T&gt;; ошибки преобразуются в HRESULT.
 
 ```cpp
 HRESULT __cdecl HutaoPluginCreate(uint32_t abiMajor, IInspectable** plugin);
@@ -42,7 +42,7 @@ HRESULT __cdecl HutaoPluginCreate(uint32_t abiMajor, IInspectable** plugin);
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d451`
 
-```idl
+```cpp
 interface IPluginAction
 {
     void Invoke();
@@ -57,7 +57,7 @@ Invoke синхронно выполняется в потоке диспетч�
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d452`
 
-```idl
+```cpp
 interface IPluginCommand
 {
     Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
@@ -72,7 +72,7 @@ commandId — зарегистрированный локальный ID; Execut
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d453`
 
-```idl
+```cpp
 interface IPluginView
 {
     Microsoft.UI.Xaml.UIElement Element { get; };
@@ -88,7 +88,7 @@ Element возвращает UIElement с собственным деревом.
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d454`
 
-```idl
+```cpp
 interface IPluginViewFactory
 {
     IPluginView CreateView(String viewId);
@@ -101,7 +101,7 @@ interface IPluginViewFactory
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d455`
 
-```idl
+```cpp
 interface IPluginRegistration
 {
     void Revoke();
@@ -116,7 +116,7 @@ Revoke идемпотентно отзывает регистрацию в UI ST
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d456`
 
-```idl
+```cpp
 interface IPluginSettingObserver
 {
     void OnChanged(String name);
@@ -129,7 +129,7 @@ interface IPluginSettingObserver
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d457`
 
-```idl
+```cpp
 interface IPluginSettings
 {
     void RegisterInt32(String name, Int32 defaultValue, String description);
@@ -154,7 +154,7 @@ interface IPluginSettings
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d458`
 
-```idl
+```cpp
 interface IPluginNotifications
 {
     void Show(NotificationKind kind, String message);
@@ -169,7 +169,7 @@ kind определяет уровень, message — текст. Требует
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d459`
 
-```idl
+```cpp
 interface IPluginDispatcher
 {
     Boolean HasThreadAccess { get; };
@@ -185,7 +185,7 @@ HasThreadAccess показывает доступ текущего потока 
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45a`
 
-```idl
+```cpp
 interface IPluginDialogs
 {
     Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
@@ -200,7 +200,7 @@ title и message задают содержимое, primaryText и secondaryText
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45b`
 
-```idl
+```cpp
 interface IPluginContributions
 {
     IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
@@ -217,7 +217,7 @@ interface IPluginContributions
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45c`
 
-```idl
+```cpp
 interface IPluginUi
 {
     Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
@@ -233,7 +233,7 @@ interface IPluginUi
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45d`
 
-```idl
+```cpp
 interface IPluginContext
 {
     String PluginId { get; };
@@ -262,7 +262,7 @@ AbiMajor и ApiMinor возвращают 1 и 0. GetService(serviceId) возв
 
 IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45e`
 
-```idl
+```cpp
 interface IHutaoPlugin
 {
     void OnLoad(IPluginContext context);
@@ -275,7 +275,7 @@ interface IHutaoPlugin
 
 ## NotificationKind / DialogResult
 
-```idl
+```cpp
 enum NotificationKind { Information = 0, Success = 1, Warning = 2, Error = 3 };
 enum DialogResult { None = 0, Primary = 1, Secondary = 2 };
 ```

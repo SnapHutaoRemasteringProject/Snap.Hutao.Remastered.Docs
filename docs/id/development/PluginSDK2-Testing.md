@@ -1,8 +1,7 @@
 ---
 title: "Membangun dan menguji plugin"
 description: "Gunakan PrototypeHost untuk memverifikasi ABI, halaman, dan siklus hidup, lalu uji layanan nyata dan integrasi UI di Snap Hutao Remastered."
-dir:
-  order: 18
+order: 18
 ---
 
 # Membangun dan menguji plugin

@@ -1,8 +1,7 @@
 ---
 title: "创建第一个插件"
 description: "使用 Visual Studio 项目模板创建一个插件，将其发布为 x64 原生 DLL，生成 `.hutao` 包并在 Snap Hutao Remastered 中打开插件页面。"
-dir:
-  order: 10
+order: 10
 ---
 
 # 创建第一个插件

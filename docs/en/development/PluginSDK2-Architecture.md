@@ -1,8 +1,7 @@
 ---
 title: "Plugin architecture"
 description: "SDK 2.0 uses Windows Runtime (WinRT) as the application binary interface (ABI) between the host and plugins. C# Native AOT and C++/WinRT plugins share the contract and package format."
-dir:
-  order: 11
+order: 11
 ---
 
 # Plugin architecture

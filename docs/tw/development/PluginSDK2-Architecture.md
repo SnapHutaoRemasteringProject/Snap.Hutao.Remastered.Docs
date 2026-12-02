@@ -1,8 +1,7 @@
 ---
 title: "外掛程式架構"
 description: "SDK 2.0 使用 Windows Runtime (WinRT) 作為主機與外掛程式的應用程式二進位介面 (ABI)。C# Native AOT 與 C++/WinRT 外掛程式共用合約和套件格式。"
-dir:
-  order: 11
+order: 11
 ---
 
 # 外掛程式架構

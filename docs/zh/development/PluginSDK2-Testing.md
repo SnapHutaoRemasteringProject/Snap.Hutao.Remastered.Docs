@@ -1,8 +1,7 @@
 ---
 title: "构建和测试插件"
 description: "使用 PrototypeHost 验证插件的 ABI、页面和生命周期，再在正式应用中验证实际服务与 UI 集成。"
-dir:
-  order: 18
+order: 18
 ---
 
 # 构建和测试插件

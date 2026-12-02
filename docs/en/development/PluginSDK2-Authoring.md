@@ -1,8 +1,7 @@
 ---
 title: "Define host services"
 description: "The host exposes business services through public WinRT interfaces. Maintainers define the interface in the separate C# Authoring project and implement and resolve it by its interface identifier (IID)."
-dir:
-  order: 17
+order: 17
 ---
 
 # Define host services

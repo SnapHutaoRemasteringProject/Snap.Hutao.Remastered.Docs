@@ -1,8 +1,7 @@
 ---
 title: "Menambahkan fitur plugin"
 description: "Perluas templat dengan pengaturan penghitung, item navigasi, perintah, dan notifikasi. Setiap kapabilitas dalam manifes berkaitan dengan API host."
-dir:
-  order: 12
+order: 12
 ---
 
 # Menambahkan fitur plugin
