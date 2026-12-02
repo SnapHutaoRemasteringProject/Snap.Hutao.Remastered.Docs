@@ -29,3 +29,7 @@ description: このページには、Snap Hutaoプロジェクトの開発に関
 - [ホスト サービスを定義する](./PluginSDK2-Authoring.md)
 - [プラグインをビルドしてテストする](./PluginSDK2-Testing.md)
 - [トラブルシューティング](./PluginSDK2-EngineeringNotes.md)
+
+## メンテナー ガイド
+
+- [メンテナー ガイド](./maintainers/index.md)

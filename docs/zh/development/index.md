@@ -27,3 +27,7 @@ description: 本页包含与 Snap Hutao 项目开发相关的公开文档目录�
 - [定义宿主服务](./PluginSDK2-Authoring.md)
 - [构建和测试插件](./PluginSDK2-Testing.md)
 - [排查插件问题](./PluginSDK2-EngineeringNotes.md)
+
+## 维护者指南
+
+- [维护者指南](./maintainers/index.md)

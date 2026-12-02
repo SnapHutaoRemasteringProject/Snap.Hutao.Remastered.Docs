@@ -1,8 +1,7 @@
 ---
 title: "Referensi API"
 description: "Referensi ini menjelaskan antarmuka publik `Snap.Hutao.Plugin.Contracts`, pembungkus SDK C#, dan layanan host. Deklarasi ditentukan dalam IDL dan kode sumber SDK."
-dir:
-  order: 13
+order: 13
 ---
 
 # Referensi API
@@ -28,6 +27,15 @@ Referensi ini menjelaskan antarmuka publik `Snap.Hutao.Plugin.Contracts`, pembun
 | [IPluginContext](#iplugincontext) | Menyediakan metadata plugin, direktori, dan layanan host. |
 | [IHutaoPlugin](#ihutaoplugin) | Mendefinisikan siklus hidup instans plugin. |
 
+## HutaoPluginCreate
+
+Entri menerima ABI major dan pointer output. Saat berhasil mengembalikan HRESULT S_OK serta IInspectable dengan satu referensi milik host; host mencari IHutaoPlugin dan melepas referensi. C++ memakai hutao::plugin::create<T>, C# memakai PluginExport.Create<T>; kegagalan dikonversi ke HRESULT.
+
+```cpp
+HRESULT __cdecl HutaoPluginCreate(uint32_t abiMajor, IInspectable** plugin);
+```
+
+
 ## IPluginAction
 
 Menjalankan aksi sinkron pada dispatcher UI.
@@ -37,9 +45,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d451`
 ```idl
 interface IPluginAction
 {
-        void Invoke();
+    void Invoke();
 }
 ```
+
+Invoke berjalan sinkron di thread dispatcher. InvokeAsync selesai setelah callback kembali; gunakan implementasi agile untuk callback lintas apartment.
 
 ## IPluginCommand
 
@@ -50,9 +60,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d452`
 ```idl
 interface IPluginCommand
 {
-        Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
+    Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
 }
 ```
+
+commandId adalah ID lokal terdaftar; ExecuteAsync mengembalikan IAsyncAction seluruh perintah. Host menunggu dan melacak operasi saat penutupan.
 
 ## IPluginView
 
@@ -63,10 +75,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d453`
 ```idl
 interface IPluginView
 {
-        Microsoft.UI.Xaml.UIElement Element { get; };
-        void OnClosing();
+    Microsoft.UI.Xaml.UIElement Element { get; };
+    void OnClosing();
 }
 ```
+
+Element mengembalikan UIElement dengan visual tree sendiri. OnClosing berjalan sebelum pelepasan; lepas event, observer, dan batalkan pekerjaan halaman.
 
 ## IPluginViewFactory
 
@@ -77,7 +91,7 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d454`
 ```idl
 interface IPluginViewFactory
 {
-        IPluginView CreateView(String viewId);
+    IPluginView CreateView(String viewId);
 }
 ```
 
@@ -90,9 +104,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d455`
 ```idl
 interface IPluginRegistration
 {
-        void Revoke();
+    void Revoke();
 }
 ```
+
+Revoke mencabut registrasi pada UI STA secara idempoten. Padanan C# adalah IDisposable.Dispose.
 
 ## IPluginSettingObserver
 
@@ -103,7 +119,7 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d456`
 ```idl
 interface IPluginSettingObserver
 {
-        void OnChanged(String name);
+    void OnChanged(String name);
 }
 ```
 
@@ -116,19 +132,21 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d457`
 ```idl
 interface IPluginSettings
 {
-        void RegisterInt32(String name, Int32 defaultValue, String description);
-        void RegisterBoolean(String name, Boolean defaultValue, String description);
-        void RegisterString(String name, String defaultValue, String description);
-        Int32 GetInt32(String name);
-        Boolean GetBoolean(String name);
-        String GetString(String name);
-        Windows.Foundation.IAsyncAction SetInt32Async(String name, Int32 newValue);
-        Windows.Foundation.IAsyncAction SetBooleanAsync(String name, Boolean newValue);
-        Windows.Foundation.IAsyncAction SetStringAsync(String name, String newValue);
-        Windows.Foundation.IAsyncAction ResetAsync(String name);
-        IPluginRegistration Subscribe(IPluginSettingObserver observer);
+    void RegisterInt32(String name, Int32 defaultValue, String description);
+    void RegisterBoolean(String name, Boolean defaultValue, String description);
+    void RegisterString(String name, String defaultValue, String description);
+    Int32 GetInt32(String name);
+    Boolean GetBoolean(String name);
+    String GetString(String name);
+    Windows.Foundation.IAsyncAction SetInt32Async(String name, Int32 newValue);
+    Windows.Foundation.IAsyncAction SetBooleanAsync(String name, Boolean newValue);
+    Windows.Foundation.IAsyncAction SetStringAsync(String name, String newValue);
+    Windows.Foundation.IAsyncAction ResetAsync(String name);
+    IPluginRegistration Subscribe(IPluginSettingObserver observer);
 }
 ```
+
+Untuk Register, name adalah kunci lokal, defaultValue nilai default, description tampil pada pengaturan. Get mengembalikan cache; SetAsync menyimpan dan memberi notifikasi saat aktif; ResetAsync memulihkan default; Subscribe mengembalikan handle pencabutan.
 
 ## IPluginNotifications
 
@@ -139,9 +157,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d458`
 ```idl
 interface IPluginNotifications
 {
-        void Show(NotificationKind kind, String message);
+    void Show(NotificationKind kind, String message);
 }
 ```
+
+kind memilih level; message adalah teks. Memerlukan notifications; pesan selama aktivasi ditahan hingga berhasil.
 
 ## IPluginDispatcher
 
@@ -152,10 +172,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d459`
 ```idl
 interface IPluginDispatcher
 {
-        Boolean HasThreadAccess { get; };
-        Windows.Foundation.IAsyncAction InvokeAsync(IPluginAction action);
+    Boolean HasThreadAccess { get; };
+    Windows.Foundation.IAsyncAction InvokeAsync(IPluginAction action);
 }
 ```
+
+HasThreadAccess menunjukkan akses UI thread saat ini. Ambil dispatcher pada UI lalu panggil InvokeAsync(action) dari worker; selesai berarti aksi telah berjalan.
 
 ## IPluginDialogs
 
@@ -166,9 +188,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45a`
 ```idl
 interface IPluginDialogs
 {
-        Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
+    Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
 }
 ```
+
+title dan message menentukan isi; primaryText dan secondaryText menentukan tombol. Hasil Primary, Secondary, atau None. Memerlukan dialogs, sesi UI aktif, XamlRoot; satu dialog SDK per plugin pada satu waktu.
 
 ## IPluginContributions
 
@@ -179,11 +203,13 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45b`
 ```idl
 interface IPluginContributions
 {
-        IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
-        IPluginRegistration RegisterNavigationItem(String itemId, String title, String iconGlyph, String viewId);
-        IPluginRegistration RegisterView(String viewId, IPluginViewFactory factory);
+    IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
+    IPluginRegistration RegisterNavigationItem(String itemId, String title, String iconGlyph, String viewId);
+    IPluginRegistration RegisterView(String viewId, IPluginViewFactory factory);
 }
 ```
+
+Daftar saat OnLoad atau OnEnable. viewId merujuk factory plugin yang sama; itemId dan commandId unik pada set masing-masing. ID lokal tidak peka kapital, 1–64 karakter, diawali alfanumerik ASCII; karakter berikut huruf, angka, titik, underscore, dan tanda hubung. Judul 1–128 karakter; iconGlyph satu Unicode scalar atau string kosong.
 
 ## IPluginUi
 
@@ -194,10 +220,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45c`
 ```idl
 interface IPluginUi
 {
-        Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
-        Microsoft.UI.Xaml.UIElement ParseXaml(String markup);
+    Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
+    Microsoft.UI.Xaml.UIElement ParseXaml(String markup);
 }
 ```
+
+Memerlukan xaml dan mode loose. LoadXaml membaca path relatif `.xaml` dalam manifes; ParseXaml memproses markup hingga 1 MiB. Mengembalikan UIElement untuk hosting.
 
 ## IPluginContext
 
@@ -208,23 +236,25 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45d`
 ```idl
 interface IPluginContext
 {
-        String PluginId { get; };
-        String PluginName { get; };
-        String PluginVersion { get; };
-        String PackageDirectory { get; };
-        String DataDirectory { get; };
-        UInt32 AbiMajor { get; };
-        UInt32 ApiMinor { get; };
-        IPluginSettings Settings { get; };
-        IPluginNotifications Notifications { get; };
-        IPluginDispatcher Dispatcher { get; };
-        IPluginDialogs Dialogs { get; };
-        IPluginContributions Contributions { get; };
-        IPluginUi Ui { get; };
-        void Log(NotificationKind severity, String message);
-        Object GetService(Guid serviceId);
+    String PluginId { get; };
+    String PluginName { get; };
+    String PluginVersion { get; };
+    String PackageDirectory { get; };
+    String DataDirectory { get; };
+    UInt32 AbiMajor { get; };
+    UInt32 ApiMinor { get; };
+    IPluginSettings Settings { get; };
+    IPluginNotifications Notifications { get; };
+    IPluginDispatcher Dispatcher { get; };
+    IPluginDialogs Dialogs { get; };
+    IPluginContributions Contributions { get; };
+    IPluginUi Ui { get; };
+    void Log(NotificationKind severity, String message);
+    Object GetService(Guid serviceId);
 }
 ```
+
+AbiMajor dan ApiMinor mengembalikan 1 dan 0. GetService(serviceId) mencari IID publik dan mengembalikan implementasi atau null; panggilan memeriksa kapabilitas, thread, dan sesi. Log menulis diagnostik terlepas dari notifications.
 
 ## IHutaoPlugin
 
@@ -235,11 +265,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45e`
 ```idl
 interface IHutaoPlugin
 {
-        void OnLoad(IPluginContext context);
-        void OnInstall();
-        void OnEnable();
-        void OnDisable();
-        void OnUninstall();
+    void OnLoad(IPluginContext context);
+    void OnInstall();
+    void OnEnable();
+    void OnDisable();
+    void OnUninstall();
 }
 ```
 

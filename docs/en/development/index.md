@@ -24,3 +24,7 @@ dir:
 - [Define host services](./PluginSDK2-Authoring.md)
 - [Build and test plugins](./PluginSDK2-Testing.md)
 - [Troubleshoot plugins](./PluginSDK2-EngineeringNotes.md)
+
+## Maintainer guides
+
+- [Maintainer guides](./maintainers/index.md)

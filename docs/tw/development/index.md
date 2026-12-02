@@ -27,3 +27,7 @@ description: 本頁包含與 Snap Hutao 項目開發相關的公開文檔目錄�
 - [定義主機服務](./PluginSDK2-Authoring.md)
 - [建置和測試外掛程式](./PluginSDK2-Testing.md)
 - [疑難排解](./PluginSDK2-EngineeringNotes.md)
+
+## 維護者指南
+
+- [維護者指南](./maintainers/index.md)

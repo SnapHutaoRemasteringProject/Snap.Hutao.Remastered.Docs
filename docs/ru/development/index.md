@@ -29,3 +29,7 @@ description: На этой странице представлен катало�
 - [Определение служб приложения](./PluginSDK2-Authoring.md)
 - [Сборка и тестирование плагинов](./PluginSDK2-Testing.md)
 - [Устранение неполадок](./PluginSDK2-EngineeringNotes.md)
+
+## Руководства сопровождающих
+
+- [Руководства сопровождающих](./maintainers/index.md)

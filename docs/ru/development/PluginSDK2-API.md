@@ -1,8 +1,7 @@
 ---
 title: "Справочник API"
 description: "В справочнике описаны открытые интерфейсы `Snap.Hutao.Plugin.Contracts`, их оболочки C# и службы приложения. Сигнатуры определены в IDL и исходном коде SDK."
-dir:
-  order: 13
+order: 13
 ---
 
 # Справочник API
@@ -28,6 +27,15 @@ dir:
 | [IPluginContext](#iplugincontext) | Предоставляет метаданные, каталоги и службы приложения. |
 | [IHutaoPlugin](#ihutaoplugin) | Определяет жизненный цикл экземпляра плагина. |
 
+## HutaoPluginCreate
+
+Вход принимает ABI major и выходной указатель. При успехе возвращает HRESULT S_OK и IInspectable с одной принадлежащей ссылкой; приложение запрашивает IHutaoPlugin и освобождает ссылку. C++ использует hutao::plugin::create<T>, C# — PluginExport.Create<T>; ошибки преобразуются в HRESULT.
+
+```cpp
+HRESULT __cdecl HutaoPluginCreate(uint32_t abiMajor, IInspectable** plugin);
+```
+
+
 ## IPluginAction
 
 Выполняет синхронное действие в UI-диспетчере.
@@ -37,9 +45,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d451`
 ```idl
 interface IPluginAction
 {
-        void Invoke();
+    void Invoke();
 }
 ```
+
+Invoke синхронно выполняется в потоке диспетчера. InvokeAsync завершается после возврата; для межапартаментных вызовов используйте agile-реализацию.
 
 ## IPluginCommand
 
@@ -50,9 +60,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d452`
 ```idl
 interface IPluginCommand
 {
-        Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
+    Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
 }
 ```
+
+commandId — зарегистрированный локальный ID; ExecuteAsync возвращает IAsyncAction всей команды. Приложение ожидает завершения и отслеживает операции при закрытии.
 
 ## IPluginView
 
@@ -63,10 +75,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d453`
 ```idl
 interface IPluginView
 {
-        Microsoft.UI.Xaml.UIElement Element { get; };
-        void OnClosing();
+    Microsoft.UI.Xaml.UIElement Element { get; };
+    void OnClosing();
 }
 ```
+
+Element возвращает UIElement с собственным деревом. OnClosing вызывается перед удалением; освободите события, наблюдателей и работу страницы.
 
 ## IPluginViewFactory
 
@@ -77,7 +91,7 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d454`
 ```idl
 interface IPluginViewFactory
 {
-        IPluginView CreateView(String viewId);
+    IPluginView CreateView(String viewId);
 }
 ```
 
@@ -90,9 +104,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d455`
 ```idl
 interface IPluginRegistration
 {
-        void Revoke();
+    void Revoke();
 }
 ```
+
+Revoke идемпотентно отзывает регистрацию в UI STA. Эквивалент C# — IDisposable.Dispose.
 
 ## IPluginSettingObserver
 
@@ -103,7 +119,7 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d456`
 ```idl
 interface IPluginSettingObserver
 {
-        void OnChanged(String name);
+    void OnChanged(String name);
 }
 ```
 
@@ -116,19 +132,21 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d457`
 ```idl
 interface IPluginSettings
 {
-        void RegisterInt32(String name, Int32 defaultValue, String description);
-        void RegisterBoolean(String name, Boolean defaultValue, String description);
-        void RegisterString(String name, String defaultValue, String description);
-        Int32 GetInt32(String name);
-        Boolean GetBoolean(String name);
-        String GetString(String name);
-        Windows.Foundation.IAsyncAction SetInt32Async(String name, Int32 newValue);
-        Windows.Foundation.IAsyncAction SetBooleanAsync(String name, Boolean newValue);
-        Windows.Foundation.IAsyncAction SetStringAsync(String name, String newValue);
-        Windows.Foundation.IAsyncAction ResetAsync(String name);
-        IPluginRegistration Subscribe(IPluginSettingObserver observer);
+    void RegisterInt32(String name, Int32 defaultValue, String description);
+    void RegisterBoolean(String name, Boolean defaultValue, String description);
+    void RegisterString(String name, String defaultValue, String description);
+    Int32 GetInt32(String name);
+    Boolean GetBoolean(String name);
+    String GetString(String name);
+    Windows.Foundation.IAsyncAction SetInt32Async(String name, Int32 newValue);
+    Windows.Foundation.IAsyncAction SetBooleanAsync(String name, Boolean newValue);
+    Windows.Foundation.IAsyncAction SetStringAsync(String name, String newValue);
+    Windows.Foundation.IAsyncAction ResetAsync(String name);
+    IPluginRegistration Subscribe(IPluginSettingObserver observer);
 }
 ```
+
+В Register name — локальный ключ, defaultValue — значение по умолчанию, description — описание в настройках. Get возвращает кеш, SetAsync сохраняет и уведомляет в активном сеансе, ResetAsync восстанавливает значение, Subscribe возвращает дескриптор подписки.
 
 ## IPluginNotifications
 
@@ -139,9 +157,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d458`
 ```idl
 interface IPluginNotifications
 {
-        void Show(NotificationKind kind, String message);
+    void Show(NotificationKind kind, String message);
 }
 ```
+
+kind определяет уровень, message — текст. Требуется notifications; во время активации сообщения буферизуются до успеха.
 
 ## IPluginDispatcher
 
@@ -152,10 +172,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d459`
 ```idl
 interface IPluginDispatcher
 {
-        Boolean HasThreadAccess { get; };
-        Windows.Foundation.IAsyncAction InvokeAsync(IPluginAction action);
+    Boolean HasThreadAccess { get; };
+    Windows.Foundation.IAsyncAction InvokeAsync(IPluginAction action);
 }
 ```
+
+HasThreadAccess показывает доступ текущего потока к UI. Получите диспетчер на UI, затем вызовите InvokeAsync(action) из рабочего потока; завершение означает завершение действия.
 
 ## IPluginDialogs
 
@@ -166,9 +188,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45a`
 ```idl
 interface IPluginDialogs
 {
-        Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
+    Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
 }
 ```
+
+title и message задают содержимое, primaryText и secondaryText — кнопки. Результат Primary, Secondary или None. Требуются dialogs, активный UI-сеанс и XamlRoot; один диалог SDK на плагин одновременно.
 
 ## IPluginContributions
 
@@ -179,11 +203,13 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45b`
 ```idl
 interface IPluginContributions
 {
-        IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
-        IPluginRegistration RegisterNavigationItem(String itemId, String title, String iconGlyph, String viewId);
-        IPluginRegistration RegisterView(String viewId, IPluginViewFactory factory);
+    IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
+    IPluginRegistration RegisterNavigationItem(String itemId, String title, String iconGlyph, String viewId);
+    IPluginRegistration RegisterView(String viewId, IPluginViewFactory factory);
 }
 ```
+
+Регистрируйте в OnLoad или OnEnable. viewId ссылается на фабрику того же плагина; itemId и commandId уникальны в своих множествах. Локальные ID регистронезависимы, 1–64 символа, начинаются с ASCII буквы или цифры; допустимы буквы, цифры, точки, подчёркивания и дефисы. Заголовок 1–128 символов, iconGlyph — один Unicode scalar или пустая строка.
 
 ## IPluginUi
 
@@ -194,10 +220,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45c`
 ```idl
 interface IPluginUi
 {
-        Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
-        Microsoft.UI.Xaml.UIElement ParseXaml(String markup);
+    Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
+    Microsoft.UI.Xaml.UIElement ParseXaml(String markup);
 }
 ```
+
+Требуется xaml и режим loose. LoadXaml читает относительный `.xaml` из манифеста; ParseXaml разбирает разметку до 1 МиБ. Возвращает UIElement для размещения.
 
 ## IPluginContext
 
@@ -208,23 +236,25 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45d`
 ```idl
 interface IPluginContext
 {
-        String PluginId { get; };
-        String PluginName { get; };
-        String PluginVersion { get; };
-        String PackageDirectory { get; };
-        String DataDirectory { get; };
-        UInt32 AbiMajor { get; };
-        UInt32 ApiMinor { get; };
-        IPluginSettings Settings { get; };
-        IPluginNotifications Notifications { get; };
-        IPluginDispatcher Dispatcher { get; };
-        IPluginDialogs Dialogs { get; };
-        IPluginContributions Contributions { get; };
-        IPluginUi Ui { get; };
-        void Log(NotificationKind severity, String message);
-        Object GetService(Guid serviceId);
+    String PluginId { get; };
+    String PluginName { get; };
+    String PluginVersion { get; };
+    String PackageDirectory { get; };
+    String DataDirectory { get; };
+    UInt32 AbiMajor { get; };
+    UInt32 ApiMinor { get; };
+    IPluginSettings Settings { get; };
+    IPluginNotifications Notifications { get; };
+    IPluginDispatcher Dispatcher { get; };
+    IPluginDialogs Dialogs { get; };
+    IPluginContributions Contributions { get; };
+    IPluginUi Ui { get; };
+    void Log(NotificationKind severity, String message);
+    Object GetService(Guid serviceId);
 }
 ```
+
+AbiMajor и ApiMinor возвращают 1 и 0. GetService(serviceId) возвращает реализацию открытого IID или null; вызовы проверяют возможность, поток и сеанс. Log записывает диагностику независимо от notifications.
 
 ## IHutaoPlugin
 
@@ -235,11 +265,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45e`
 ```idl
 interface IHutaoPlugin
 {
-        void OnLoad(IPluginContext context);
-        void OnInstall();
-        void OnEnable();
-        void OnDisable();
-        void OnUninstall();
+    void OnLoad(IPluginContext context);
+    void OnInstall();
+    void OnEnable();
+    void OnDisable();
+    void OnUninstall();
 }
 ```
 

@@ -24,3 +24,7 @@ dir:
 - [Mendefinisikan layanan host](./PluginSDK2-Authoring.md)
 - [Membangun dan menguji plugin](./PluginSDK2-Testing.md)
 - [Memecahkan masalah plugin](./PluginSDK2-EngineeringNotes.md)
+
+## Panduan pengelola
+
+- [Panduan pengelola](./maintainers/index.md)

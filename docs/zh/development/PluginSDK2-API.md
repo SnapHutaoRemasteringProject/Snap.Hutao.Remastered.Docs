@@ -1,8 +1,7 @@
 ---
 title: "API 参考"
 description: "本节介绍 `Snap.Hutao.Plugin.Contracts` 的公共接口、C# SDK 封装及业务服务。接口签名以 IDL 和 SDK 源码为准。"
-dir:
-  order: 13
+order: 13
 ---
 
 # API 参考
@@ -28,6 +27,15 @@ dir:
 | [IPluginContext](#iplugincontext) | 提供插件元数据、目录与宿主服务。 |
 | [IHutaoPlugin](#ihutaoplugin) | 定义插件实例的生命周期。 |
 
+## HutaoPluginCreate
+
+入口函数接收 ABI major 版本和输出指针。成功返回 HRESULT `S_OK`，输出持有一个引用的 IInspectable；宿主通过 QueryInterface 获取 IHutaoPlugin 并负责释放引用。C++ 使用 `hutao::plugin::create<T>`，C# 使用 `PluginExport.Create<T>`；两个辅助入口将失败转换为 HRESULT。
+
+```cpp
+HRESULT __cdecl HutaoPluginCreate(uint32_t abiMajor, IInspectable** plugin);
+```
+
+
 ## IPluginAction
 
 在 UI 调度器上执行同步操作。
@@ -37,9 +45,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d451`
 ```idl
 interface IPluginAction
 {
-        void Invoke();
+    void Invoke();
 }
 ```
+
+`Invoke` 在调度器线程同步执行。回调返回后 `IPluginDispatcher.InvokeAsync` 的异步操作完成；跨 apartment 的回调对象使用 agile 实现。
 
 ## IPluginCommand
 
@@ -50,9 +60,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d452`
 ```idl
 interface IPluginCommand
 {
-        Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
+    Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
 }
 ```
+
+`commandId` 为注册时的局部 ID；`ExecuteAsync` 返回代表整个命令执行的 IAsyncAction。宿主等待该操作，并在关闭阶段跟踪正在执行的任务。
 
 ## IPluginView
 
@@ -63,10 +75,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d453`
 ```idl
 interface IPluginView
 {
-        Microsoft.UI.Xaml.UIElement Element { get; };
-        void OnClosing();
+    Microsoft.UI.Xaml.UIElement Element { get; };
+    void OnClosing();
 }
 ```
+
+`Element` 返回具有独立视觉树的 UIElement。`OnClosing` 在移除控件前执行，解除事件、释放观察者并取消页面工作。
 
 ## IPluginViewFactory
 
@@ -77,7 +91,7 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d454`
 ```idl
 interface IPluginViewFactory
 {
-        IPluginView CreateView(String viewId);
+    IPluginView CreateView(String viewId);
 }
 ```
 
@@ -90,9 +104,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d455`
 ```idl
 interface IPluginRegistration
 {
-        void Revoke();
+    void Revoke();
 }
 ```
+
+`Revoke` 在 UI STA 撤销一次注册；重复调用保持撤销后的状态。C# 对应 IDisposable.Dispose。
 
 ## IPluginSettingObserver
 
@@ -103,7 +119,7 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d456`
 ```idl
 interface IPluginSettingObserver
 {
-        void OnChanged(String name);
+    void OnChanged(String name);
 }
 ```
 
@@ -116,19 +132,21 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d457`
 ```idl
 interface IPluginSettings
 {
-        void RegisterInt32(String name, Int32 defaultValue, String description);
-        void RegisterBoolean(String name, Boolean defaultValue, String description);
-        void RegisterString(String name, String defaultValue, String description);
-        Int32 GetInt32(String name);
-        Boolean GetBoolean(String name);
-        String GetString(String name);
-        Windows.Foundation.IAsyncAction SetInt32Async(String name, Int32 newValue);
-        Windows.Foundation.IAsyncAction SetBooleanAsync(String name, Boolean newValue);
-        Windows.Foundation.IAsyncAction SetStringAsync(String name, String newValue);
-        Windows.Foundation.IAsyncAction ResetAsync(String name);
-        IPluginRegistration Subscribe(IPluginSettingObserver observer);
+    void RegisterInt32(String name, Int32 defaultValue, String description);
+    void RegisterBoolean(String name, Boolean defaultValue, String description);
+    void RegisterString(String name, String defaultValue, String description);
+    Int32 GetInt32(String name);
+    Boolean GetBoolean(String name);
+    String GetString(String name);
+    Windows.Foundation.IAsyncAction SetInt32Async(String name, Int32 newValue);
+    Windows.Foundation.IAsyncAction SetBooleanAsync(String name, Boolean newValue);
+    Windows.Foundation.IAsyncAction SetStringAsync(String name, String newValue);
+    Windows.Foundation.IAsyncAction ResetAsync(String name);
+    IPluginRegistration Subscribe(IPluginSettingObserver observer);
 }
 ```
+
+Register 方法的 `name` 是插件内键名，`defaultValue` 为默认值，`description` 显示于设置管理页。Get 返回当前缓存；SetAsync 在 active 会话持久化并通知；ResetAsync 恢复默认值；Subscribe 返回订阅的撤销句柄。
 
 ## IPluginNotifications
 
@@ -139,9 +157,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d458`
 ```idl
 interface IPluginNotifications
 {
-        void Show(NotificationKind kind, String message);
+    void Show(NotificationKind kind, String message);
 }
 ```
+
+`kind` 决定通知级别，`message` 为显示文本。要求 notifications 能力；激活过程中通知暂存，成功启用后显示。
 
 ## IPluginDispatcher
 
@@ -152,10 +172,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d459`
 ```idl
 interface IPluginDispatcher
 {
-        Boolean HasThreadAccess { get; };
-        Windows.Foundation.IAsyncAction InvokeAsync(IPluginAction action);
+    Boolean HasThreadAccess { get; };
+    Windows.Foundation.IAsyncAction InvokeAsync(IPluginAction action);
 }
 ```
+
+`HasThreadAccess` 表示当前线程是否拥有 UI 访问权限。先在 UI 获取调度器，随后在 worker 调用 `InvokeAsync(action)`；异步操作完成表示该 action 执行完成。
 
 ## IPluginDialogs
 
@@ -166,9 +188,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45a`
 ```idl
 interface IPluginDialogs
 {
-        Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
+    Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
 }
 ```
+
+`title`、`message` 为标题及正文，`primaryText`、`secondaryText` 为按钮文本。结果为 Primary、Secondary 或 None。要求 dialogs 能力、活动 UI 会话及可用 XamlRoot；每个插件同时显示一个 SDK 对话框。
 
 ## IPluginContributions
 
@@ -179,11 +203,13 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45b`
 ```idl
 interface IPluginContributions
 {
-        IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
-        IPluginRegistration RegisterNavigationItem(String itemId, String title, String iconGlyph, String viewId);
-        IPluginRegistration RegisterView(String viewId, IPluginViewFactory factory);
+    IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
+    IPluginRegistration RegisterNavigationItem(String itemId, String title, String iconGlyph, String viewId);
+    IPluginRegistration RegisterView(String viewId, IPluginViewFactory factory);
 }
 ```
+
+注册发生在 OnLoad 或 OnEnable。`viewId` 引用同一插件的视图工厂；itemId 和 commandId 各自唯一。局部 ID 长度 1–64，首字符为 ASCII 字母或数字，其余允许字母、数字、点、下划线及连字符；大小写不敏感。标题 1–128 字符，iconGlyph 为单个 Unicode scalar 或空字符串。
 
 ## IPluginUi
 
@@ -194,10 +220,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45c`
 ```idl
 interface IPluginUi
 {
-        Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
-        Microsoft.UI.Xaml.UIElement ParseXaml(String markup);
+    Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
+    Microsoft.UI.Xaml.UIElement ParseXaml(String markup);
 }
 ```
+
+要求 xaml 能力及 loose 模式。LoadXaml 读取包清单登记的相对 `.xaml` 路径，ParseXaml 解析字符串（最大 1 MiB）。返回可挂载的 UIElement。
 
 ## IPluginContext
 
@@ -208,23 +236,25 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45d`
 ```idl
 interface IPluginContext
 {
-        String PluginId { get; };
-        String PluginName { get; };
-        String PluginVersion { get; };
-        String PackageDirectory { get; };
-        String DataDirectory { get; };
-        UInt32 AbiMajor { get; };
-        UInt32 ApiMinor { get; };
-        IPluginSettings Settings { get; };
-        IPluginNotifications Notifications { get; };
-        IPluginDispatcher Dispatcher { get; };
-        IPluginDialogs Dialogs { get; };
-        IPluginContributions Contributions { get; };
-        IPluginUi Ui { get; };
-        void Log(NotificationKind severity, String message);
-        Object GetService(Guid serviceId);
+    String PluginId { get; };
+    String PluginName { get; };
+    String PluginVersion { get; };
+    String PackageDirectory { get; };
+    String DataDirectory { get; };
+    UInt32 AbiMajor { get; };
+    UInt32 ApiMinor { get; };
+    IPluginSettings Settings { get; };
+    IPluginNotifications Notifications { get; };
+    IPluginDispatcher Dispatcher { get; };
+    IPluginDialogs Dialogs { get; };
+    IPluginContributions Contributions { get; };
+    IPluginUi Ui { get; };
+    void Log(NotificationKind severity, String message);
+    Object GetService(Guid serviceId);
 }
 ```
+
+`AbiMajor` 与 `ApiMinor` 返回 1 和 0。`GetService(serviceId)` 查询公开 IID，返回实现对象或 null；服务调用仍经过能力、线程与会话检查。`Log` 写宿主日志，独立于 notifications 能力。
 
 ## IHutaoPlugin
 
@@ -235,11 +265,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45e`
 ```idl
 interface IHutaoPlugin
 {
-        void OnLoad(IPluginContext context);
-        void OnInstall();
-        void OnEnable();
-        void OnDisable();
-        void OnUninstall();
+    void OnLoad(IPluginContext context);
+    void OnInstall();
+    void OnEnable();
+    void OnDisable();
+    void OnUninstall();
 }
 ```
 

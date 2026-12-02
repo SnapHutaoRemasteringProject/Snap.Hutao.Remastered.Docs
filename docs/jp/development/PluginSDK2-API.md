@@ -1,8 +1,7 @@
 ---
 title: "API リファレンス"
 description: "ここでは `Snap.Hutao.Plugin.Contracts` のパブリック インターフェイス、C# SDK ラッパー、ホスト サービスについて説明します。シグネチャは IDL と SDK ソースで定義されます。"
-dir:
-  order: 13
+order: 13
 ---
 
 # API リファレンス
@@ -28,6 +27,15 @@ dir:
 | [IPluginContext](#iplugincontext) | プラグインのメタデータ、ディレクトリ、ホスト サービスを提供します。 |
 | [IHutaoPlugin](#ihutaoplugin) | プラグイン インスタンスのライフサイクルを定義します。 |
 
+## HutaoPluginCreate
+
+エントリは ABI major と出力ポインターを受け取ります。成功時は HRESULT S_OK と所有参照 1 つの IInspectable を返し、ホストが IHutaoPlugin を取得して参照を解放します。C++ は hutao::plugin::create<T>、C# は PluginExport.Create<T> を使用し、失敗を HRESULT に変換します。
+
+```cpp
+HRESULT __cdecl HutaoPluginCreate(uint32_t abiMajor, IInspectable** plugin);
+```
+
+
 ## IPluginAction
 
 UI ディスパッチャーで同期操作を実行します。
@@ -37,9 +45,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d451`
 ```idl
 interface IPluginAction
 {
-        void Invoke();
+    void Invoke();
 }
 ```
+
+Invoke はディスパッチャー スレッドで同期実行します。戻ると InvokeAsync が完了します。アパートメント間のコールバックは agile 実装を使用します。
 
 ## IPluginCommand
 
@@ -50,9 +60,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d452`
 ```idl
 interface IPluginCommand
 {
-        Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
+    Windows.Foundation.IAsyncAction ExecuteAsync(String commandId);
 }
 ```
+
+commandId は登録済みローカル ID、ExecuteAsync はコマンド全体の IAsyncAction を返します。ホストは待機し、終了時に実行中の処理を追跡します。
 
 ## IPluginView
 
@@ -63,10 +75,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d453`
 ```idl
 interface IPluginView
 {
-        Microsoft.UI.Xaml.UIElement Element { get; };
-        void OnClosing();
+    Microsoft.UI.Xaml.UIElement Element { get; };
+    void OnClosing();
 }
 ```
+
+Element は独立したビジュアル ツリーの UIElement を返します。OnClosing は取り外し前に実行し、購読解除、監視解除、ページ処理のキャンセルを行います。
 
 ## IPluginViewFactory
 
@@ -77,7 +91,7 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d454`
 ```idl
 interface IPluginViewFactory
 {
-        IPluginView CreateView(String viewId);
+    IPluginView CreateView(String viewId);
 }
 ```
 
@@ -90,9 +104,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d455`
 ```idl
 interface IPluginRegistration
 {
-        void Revoke();
+    void Revoke();
 }
 ```
+
+Revoke は UI STA で登録を解除し、冪等です。C# では IDisposable.Dispose に対応します。
 
 ## IPluginSettingObserver
 
@@ -103,7 +119,7 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d456`
 ```idl
 interface IPluginSettingObserver
 {
-        void OnChanged(String name);
+    void OnChanged(String name);
 }
 ```
 
@@ -116,19 +132,21 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d457`
 ```idl
 interface IPluginSettings
 {
-        void RegisterInt32(String name, Int32 defaultValue, String description);
-        void RegisterBoolean(String name, Boolean defaultValue, String description);
-        void RegisterString(String name, String defaultValue, String description);
-        Int32 GetInt32(String name);
-        Boolean GetBoolean(String name);
-        String GetString(String name);
-        Windows.Foundation.IAsyncAction SetInt32Async(String name, Int32 newValue);
-        Windows.Foundation.IAsyncAction SetBooleanAsync(String name, Boolean newValue);
-        Windows.Foundation.IAsyncAction SetStringAsync(String name, String newValue);
-        Windows.Foundation.IAsyncAction ResetAsync(String name);
-        IPluginRegistration Subscribe(IPluginSettingObserver observer);
+    void RegisterInt32(String name, Int32 defaultValue, String description);
+    void RegisterBoolean(String name, Boolean defaultValue, String description);
+    void RegisterString(String name, String defaultValue, String description);
+    Int32 GetInt32(String name);
+    Boolean GetBoolean(String name);
+    String GetString(String name);
+    Windows.Foundation.IAsyncAction SetInt32Async(String name, Int32 newValue);
+    Windows.Foundation.IAsyncAction SetBooleanAsync(String name, Boolean newValue);
+    Windows.Foundation.IAsyncAction SetStringAsync(String name, String newValue);
+    Windows.Foundation.IAsyncAction ResetAsync(String name);
+    IPluginRegistration Subscribe(IPluginSettingObserver observer);
 }
 ```
+
+Register の name はローカル キー、defaultValue は既定値、description は設定管理ページに表示されます。Get はキャッシュ値、SetAsync はアクティブ セッションで保存と通知、ResetAsync は既定値復元、Subscribe は解除ハンドルを返します。
 
 ## IPluginNotifications
 
@@ -139,9 +157,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d458`
 ```idl
 interface IPluginNotifications
 {
-        void Show(NotificationKind kind, String message);
+    void Show(NotificationKind kind, String message);
 }
 ```
+
+kind は通知レベル、message は表示文字列です。notifications が必要で、有効化中はバッファーに保持して成功後に表示します。
 
 ## IPluginDispatcher
 
@@ -152,10 +172,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d459`
 ```idl
 interface IPluginDispatcher
 {
-        Boolean HasThreadAccess { get; };
-        Windows.Foundation.IAsyncAction InvokeAsync(IPluginAction action);
+    Boolean HasThreadAccess { get; };
+    Windows.Foundation.IAsyncAction InvokeAsync(IPluginAction action);
 }
 ```
+
+HasThreadAccess は現在スレッドの UI アクセスを示します。UI でディスパッチャーを取得し、ワーカーから InvokeAsync(action) を呼び出します。完了は action の終了を示します。
 
 ## IPluginDialogs
 
@@ -166,9 +188,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45a`
 ```idl
 interface IPluginDialogs
 {
-        Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
+    Windows.Foundation.IAsyncOperation<DialogResult> ShowMessageAsync(String title, String message, String primaryText, String secondaryText);
 }
 ```
+
+title と message は内容、primaryText と secondaryText はボタン文字列です。結果は Primary、Secondary、None。dialogs、アクティブ UI セッション、XamlRoot が必要で、同時に 1 ダイアログを表示します。
 
 ## IPluginContributions
 
@@ -179,11 +203,13 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45b`
 ```idl
 interface IPluginContributions
 {
-        IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
-        IPluginRegistration RegisterNavigationItem(String itemId, String title, String iconGlyph, String viewId);
-        IPluginRegistration RegisterView(String viewId, IPluginViewFactory factory);
+    IPluginRegistration RegisterCommand(String commandId, String title, IPluginCommand command);
+    IPluginRegistration RegisterNavigationItem(String itemId, String title, String iconGlyph, String viewId);
+    IPluginRegistration RegisterView(String viewId, IPluginViewFactory factory);
 }
 ```
+
+OnLoad または OnEnable で登録します。viewId は同一プラグインのファクトリ、itemId と commandId は各集合で一意です。ローカル ID は大文字小文字を区別せず 1–64 文字、先頭は ASCII 英数字、残りは英数字、ピリオド、アンダースコア、ハイフンです。タイトルは 1–128 文字、iconGlyph は Unicode スカラー 1 つまたは空文字列です。
 
 ## IPluginUi
 
@@ -194,10 +220,12 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45c`
 ```idl
 interface IPluginUi
 {
-        Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
-        Microsoft.UI.Xaml.UIElement ParseXaml(String markup);
+    Microsoft.UI.Xaml.UIElement LoadXaml(String relativePath);
+    Microsoft.UI.Xaml.UIElement ParseXaml(String markup);
 }
 ```
+
+xaml と loose モードが必要です。LoadXaml はマニフェストに記載された相対 `.xaml` パス、ParseXaml は最大 1 MiB のマークアップを解析します。ホスト可能な UIElement を返します。
 
 ## IPluginContext
 
@@ -208,23 +236,25 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45d`
 ```idl
 interface IPluginContext
 {
-        String PluginId { get; };
-        String PluginName { get; };
-        String PluginVersion { get; };
-        String PackageDirectory { get; };
-        String DataDirectory { get; };
-        UInt32 AbiMajor { get; };
-        UInt32 ApiMinor { get; };
-        IPluginSettings Settings { get; };
-        IPluginNotifications Notifications { get; };
-        IPluginDispatcher Dispatcher { get; };
-        IPluginDialogs Dialogs { get; };
-        IPluginContributions Contributions { get; };
-        IPluginUi Ui { get; };
-        void Log(NotificationKind severity, String message);
-        Object GetService(Guid serviceId);
+    String PluginId { get; };
+    String PluginName { get; };
+    String PluginVersion { get; };
+    String PackageDirectory { get; };
+    String DataDirectory { get; };
+    UInt32 AbiMajor { get; };
+    UInt32 ApiMinor { get; };
+    IPluginSettings Settings { get; };
+    IPluginNotifications Notifications { get; };
+    IPluginDispatcher Dispatcher { get; };
+    IPluginDialogs Dialogs { get; };
+    IPluginContributions Contributions { get; };
+    IPluginUi Ui { get; };
+    void Log(NotificationKind severity, String message);
+    Object GetService(Guid serviceId);
 }
 ```
+
+AbiMajor と ApiMinor は 1 と 0 を返します。GetService(serviceId) は公開 IID の実装または null を返し、呼び出し時に機能、スレッド、セッションを確認します。Log は notifications とは独立して診断を記録します。
 
 ## IHutaoPlugin
 
@@ -235,11 +265,11 @@ IID: `790c6149-9ca4-4ec0-a1f7-71cfbe03d45e`
 ```idl
 interface IHutaoPlugin
 {
-        void OnLoad(IPluginContext context);
-        void OnInstall();
-        void OnEnable();
-        void OnDisable();
-        void OnUninstall();
+    void OnLoad(IPluginContext context);
+    void OnInstall();
+    void OnEnable();
+    void OnDisable();
+    void OnUninstall();
 }
 ```
 
