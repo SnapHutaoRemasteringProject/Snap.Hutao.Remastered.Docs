@@ -76,44 +76,90 @@ export const catalogTrees = {
           "title": "加入我们",
           "path": "zh/development/join"
         },
+        "maintainers": {
+          "title": "维护者指南",
+          "path": "zh/development/maintainers",
+          "children": {
+            "aot-readiness": {
+              "title": "构建与发布应用",
+              "path": "zh/development/maintainers/aot-readiness"
+            },
+            "appinstaller-release": {
+              "title": "发布渠道与应用更新",
+              "path": "zh/development/maintainers/appinstaller-release"
+            },
+            "bundled-images": {
+              "title": "将图片快照加入安装包",
+              "path": "zh/development/maintainers/bundled-images"
+            },
+            "database-aot": {
+              "title": "维护数据库架构与预编译查询",
+              "path": "zh/development/maintainers/database-aot"
+            },
+            "image-loading": {
+              "title": "图片缓存与加载流程",
+              "path": "zh/development/maintainers/image-loading"
+            },
+            "index": {
+              "title": "维护者指南",
+              "path": "zh/development/maintainers"
+            },
+            "proto-metadata": {
+              "title": "元数据服务与二进制资源包",
+              "path": "zh/development/maintainers/proto-metadata"
+            },
+            "unpackaged-startup": {
+              "title": "非打包应用的登录启动",
+              "path": "zh/development/maintainers/unpackaged-startup"
+            },
+            "window-hosting": {
+              "title": "窗口宿主和生命周期",
+              "path": "zh/development/maintainers/window-hosting"
+            }
+          }
+        },
         "platform": {
           "title": "胡桃开放平台",
           "path": "zh/development/platform"
         },
         "PluginSDK2-API": {
-          "title": "SDK 2.0 API 参考",
+          "title": "API 参考",
           "path": "zh/development/PluginSDK2-API"
         },
         "PluginSDK2-Architecture": {
-          "title": "SDK 2.0 架构与开发模型",
+          "title": "插件架构",
           "path": "zh/development/PluginSDK2-Architecture"
         },
         "PluginSDK2-Authoring": {
-          "title": "SDK 2.0：C# First 业务服务 Authoring（Native AOT 优先）",
+          "title": "定义宿主服务",
           "path": "zh/development/PluginSDK2-Authoring"
         },
+        "PluginSDK2-Cookbook": {
+          "title": "添加插件功能",
+          "path": "zh/development/PluginSDK2-Cookbook"
+        },
         "PluginSDK2-EngineeringNotes": {
-          "title": "SDK 2.0 开发技术记录（Engineering Notes）",
+          "title": "排查插件问题",
           "path": "zh/development/PluginSDK2-EngineeringNotes"
         },
         "PluginSDK2-GettingStarted": {
-          "title": "Snap Hutao Plugin SDK 2.0：开发者上手",
+          "title": "创建第一个插件",
           "path": "zh/development/PluginSDK2-GettingStarted"
         },
         "PluginSDK2-Migration": {
-          "title": "从 Plugin SDK 1.0 迁移到 2.0",
+          "title": "从 SDK 1.x 迁移",
           "path": "zh/development/PluginSDK2-Migration"
         },
         "PluginSDK2-Packages": {
-          "title": "SDK 2.0 包格式与宿主运行行为",
+          "title": "插件包格式",
           "path": "zh/development/PluginSDK2-Packages"
         },
         "PluginSDK2-Testing": {
-          "title": "SDK 2.0 验收、故障排查和 v1 迁移",
+          "title": "构建和测试插件",
           "path": "zh/development/PluginSDK2-Testing"
         },
         "PluginSDK2-Xaml": {
-          "title": "插件 XAML 开发指南：loose XAML、Binding、XBF 与 PRI",
+          "title": "开发 XAML 页面",
           "path": "zh/development/PluginSDK2-Xaml"
         },
         "symposium1": {
@@ -352,44 +398,90 @@ export const catalogTrees = {
           "title": "Join Us",
           "path": "en/development/join"
         },
+        "maintainers": {
+          "title": "Maintainer guides",
+          "path": "en/development/maintainers",
+          "children": {
+            "aot-readiness": {
+              "title": "Build and publish the application",
+              "path": "en/development/maintainers/aot-readiness"
+            },
+            "appinstaller-release": {
+              "title": "Release channels and application updates",
+              "path": "en/development/maintainers/appinstaller-release"
+            },
+            "bundled-images": {
+              "title": "Bundle image snapshots",
+              "path": "en/development/maintainers/bundled-images"
+            },
+            "database-aot": {
+              "title": "Maintain database schema and precompiled queries",
+              "path": "en/development/maintainers/database-aot"
+            },
+            "image-loading": {
+              "title": "Image cache and loading pipeline",
+              "path": "en/development/maintainers/image-loading"
+            },
+            "index": {
+              "title": "Maintainer guides",
+              "path": "en/development/maintainers"
+            },
+            "proto-metadata": {
+              "title": "Metadata services and binary bundles",
+              "path": "en/development/maintainers/proto-metadata"
+            },
+            "unpackaged-startup": {
+              "title": "Startup for unpackaged applications",
+              "path": "en/development/maintainers/unpackaged-startup"
+            },
+            "window-hosting": {
+              "title": "Window hosting and lifetime",
+              "path": "en/development/maintainers/window-hosting"
+            }
+          }
+        },
         "platform": {
           "title": "Snap Hutao Remastered Open Platform",
           "path": "en/development/platform"
         },
         "PluginSDK2-API": {
-          "title": "SDK 2.0 API Reference",
+          "title": "API reference",
           "path": "en/development/PluginSDK2-API"
         },
         "PluginSDK2-Architecture": {
-          "title": "SDK 2.0 Architecture and Development Model",
+          "title": "Plugin architecture",
           "path": "en/development/PluginSDK2-Architecture"
         },
         "PluginSDK2-Authoring": {
-          "title": "SDK 2.0: C# First Business-Service Authoring (Native AOT First)",
+          "title": "Define host services",
           "path": "en/development/PluginSDK2-Authoring"
         },
+        "PluginSDK2-Cookbook": {
+          "title": "Add plugin features",
+          "path": "en/development/PluginSDK2-Cookbook"
+        },
         "PluginSDK2-EngineeringNotes": {
-          "title": "SDK 2.0 Engineering Notes",
+          "title": "Troubleshoot plugins",
           "path": "en/development/PluginSDK2-EngineeringNotes"
         },
         "PluginSDK2-GettingStarted": {
-          "title": "Snap Hutao Plugin SDK 2.0: Getting Started",
+          "title": "Create your first plugin",
           "path": "en/development/PluginSDK2-GettingStarted"
         },
         "PluginSDK2-Migration": {
-          "title": "Migrate from Plugin SDK 1.0 to 2.0",
+          "title": "Migrate from SDK 1.x",
           "path": "en/development/PluginSDK2-Migration"
         },
         "PluginSDK2-Packages": {
-          "title": "SDK 2.0 Package Format and Host Runtime Behavior",
+          "title": "Plugin package format",
           "path": "en/development/PluginSDK2-Packages"
         },
         "PluginSDK2-Testing": {
-          "title": "SDK 2.0 Verification, Troubleshooting, and v1 Migration",
+          "title": "Build and test plugins",
           "path": "en/development/PluginSDK2-Testing"
         },
         "PluginSDK2-Xaml": {
-          "title": "Plugin XAML Development Guide: Loose XAML, Binding, XBF, and PRI",
+          "title": "Develop XAML pages",
           "path": "en/development/PluginSDK2-Xaml"
         },
         "symposium1": {
@@ -636,44 +728,90 @@ export const catalogTrees = {
           "title": "Присоединяйтесь к нам",
           "path": "ru/development/join"
         },
+        "maintainers": {
+          "title": "Руководства сопровождающих",
+          "path": "ru/development/maintainers",
+          "children": {
+            "aot-readiness": {
+              "title": "Сборка и публикация приложения",
+              "path": "ru/development/maintainers/aot-readiness"
+            },
+            "appinstaller-release": {
+              "title": "Каналы выпуска и обновление приложения",
+              "path": "ru/development/maintainers/appinstaller-release"
+            },
+            "bundled-images": {
+              "title": "Включение снимков изображений",
+              "path": "ru/development/maintainers/bundled-images"
+            },
+            "database-aot": {
+              "title": "Схема базы и предварительно скомпилированные запросы",
+              "path": "ru/development/maintainers/database-aot"
+            },
+            "image-loading": {
+              "title": "Кеш изображений и загрузка",
+              "path": "ru/development/maintainers/image-loading"
+            },
+            "index": {
+              "title": "Руководства сопровождающих",
+              "path": "ru/development/maintainers"
+            },
+            "proto-metadata": {
+              "title": "Службы метаданных и двоичные пакеты",
+              "path": "ru/development/maintainers/proto-metadata"
+            },
+            "unpackaged-startup": {
+              "title": "Запуск приложения без пакета при входе",
+              "path": "ru/development/maintainers/unpackaged-startup"
+            },
+            "window-hosting": {
+              "title": "Хостинг окон и жизненный цикл",
+              "path": "ru/development/maintainers/window-hosting"
+            }
+          }
+        },
         "platform": {
           "title": "Открытая платформа Snap Hutao",
           "path": "ru/development/platform"
         },
         "PluginSDK2-API": {
-          "title": "Справочник API SDK 2.0",
+          "title": "Справочник API",
           "path": "ru/development/PluginSDK2-API"
         },
         "PluginSDK2-Architecture": {
-          "title": "Архитектура SDK 2.0 и модель разработки",
+          "title": "Архитектура плагинов",
           "path": "ru/development/PluginSDK2-Architecture"
         },
         "PluginSDK2-Authoring": {
-          "title": "SDK 2.0: Authoring бизнес-сервисов по модели C# First (приоритет Native AOT)",
+          "title": "Определение служб приложения",
           "path": "ru/development/PluginSDK2-Authoring"
         },
+        "PluginSDK2-Cookbook": {
+          "title": "Добавление функций плагина",
+          "path": "ru/development/PluginSDK2-Cookbook"
+        },
         "PluginSDK2-EngineeringNotes": {
-          "title": "Engineering Notes SDK 2.0",
+          "title": "Устранение неполадок",
           "path": "ru/development/PluginSDK2-EngineeringNotes"
         },
         "PluginSDK2-GettingStarted": {
-          "title": "Snap Hutao Plugin SDK 2.0: начало работы",
+          "title": "Создание первого плагина",
           "path": "ru/development/PluginSDK2-GettingStarted"
         },
         "PluginSDK2-Migration": {
-          "title": "Миграция с Plugin SDK 1.0 на 2.0",
+          "title": "Переход с SDK 1.x",
           "path": "ru/development/PluginSDK2-Migration"
         },
         "PluginSDK2-Packages": {
-          "title": "Формат package SDK 2.0 и поведение runtime host",
+          "title": "Формат пакета плагина",
           "path": "ru/development/PluginSDK2-Packages"
         },
         "PluginSDK2-Testing": {
-          "title": "Проверка SDK 2.0, troubleshooting и миграция v1",
+          "title": "Сборка и тестирование плагинов",
           "path": "ru/development/PluginSDK2-Testing"
         },
         "PluginSDK2-Xaml": {
-          "title": "Руководство по разработке plugin XAML: loose XAML, Binding, XBF и PRI",
+          "title": "Разработка страниц XAML",
           "path": "ru/development/PluginSDK2-Xaml"
         },
         "symposium1": {
@@ -920,44 +1058,90 @@ export const catalogTrees = {
           "title": "Bergabung dengan Kami",
           "path": "id/development/join"
         },
+        "maintainers": {
+          "title": "Panduan pengelola",
+          "path": "id/development/maintainers",
+          "children": {
+            "aot-readiness": {
+              "title": "Build dan terbitkan aplikasi",
+              "path": "id/development/maintainers/aot-readiness"
+            },
+            "appinstaller-release": {
+              "title": "Kanal rilis dan pembaruan aplikasi",
+              "path": "id/development/maintainers/appinstaller-release"
+            },
+            "bundled-images": {
+              "title": "Bundel snapshot gambar",
+              "path": "id/development/maintainers/bundled-images"
+            },
+            "database-aot": {
+              "title": "Pelihara skema database dan query prakompilasi",
+              "path": "id/development/maintainers/database-aot"
+            },
+            "image-loading": {
+              "title": "Cache gambar dan pemuatan",
+              "path": "id/development/maintainers/image-loading"
+            },
+            "index": {
+              "title": "Panduan pengelola",
+              "path": "id/development/maintainers"
+            },
+            "proto-metadata": {
+              "title": "Layanan metadata dan bundel biner",
+              "path": "id/development/maintainers/proto-metadata"
+            },
+            "unpackaged-startup": {
+              "title": "Startup aplikasi unpackaged saat login",
+              "path": "id/development/maintainers/unpackaged-startup"
+            },
+            "window-hosting": {
+              "title": "Hosting jendela dan siklus hidup",
+              "path": "id/development/maintainers/window-hosting"
+            }
+          }
+        },
         "platform": {
           "title": "Platform Terbuka Snap Hutao",
           "path": "id/development/platform"
         },
         "PluginSDK2-API": {
-          "title": "Referensi API SDK 2.0",
+          "title": "Referensi API",
           "path": "id/development/PluginSDK2-API"
         },
         "PluginSDK2-Architecture": {
-          "title": "Arsitektur dan Model Pengembangan SDK 2.0",
+          "title": "Arsitektur plugin",
           "path": "id/development/PluginSDK2-Architecture"
         },
         "PluginSDK2-Authoring": {
-          "title": "SDK 2.0: Authoring Layanan Bisnis C# First (Native AOT Diutamakan)",
+          "title": "Mendefinisikan layanan host",
           "path": "id/development/PluginSDK2-Authoring"
         },
+        "PluginSDK2-Cookbook": {
+          "title": "Menambahkan fitur plugin",
+          "path": "id/development/PluginSDK2-Cookbook"
+        },
         "PluginSDK2-EngineeringNotes": {
-          "title": "Catatan Engineering SDK 2.0",
+          "title": "Memecahkan masalah plugin",
           "path": "id/development/PluginSDK2-EngineeringNotes"
         },
         "PluginSDK2-GettingStarted": {
-          "title": "Snap Hutao Plugin SDK 2.0: Panduan Memulai",
+          "title": "Membuat plugin pertama",
           "path": "id/development/PluginSDK2-GettingStarted"
         },
         "PluginSDK2-Migration": {
-          "title": "Migrasi dari Plugin SDK 1.0 ke 2.0",
+          "title": "Migrasi dari SDK 1.x",
           "path": "id/development/PluginSDK2-Migration"
         },
         "PluginSDK2-Packages": {
-          "title": "Format Paket SDK 2.0 dan Perilaku Runtime Host",
+          "title": "Format paket plugin",
           "path": "id/development/PluginSDK2-Packages"
         },
         "PluginSDK2-Testing": {
-          "title": "Verifikasi SDK 2.0, Troubleshooting, dan Migrasi v1",
+          "title": "Membangun dan menguji plugin",
           "path": "id/development/PluginSDK2-Testing"
         },
         "PluginSDK2-Xaml": {
-          "title": "Panduan Pengembangan Plugin XAML: Loose XAML, Binding, XBF, dan PRI",
+          "title": "Mengembangkan halaman XAML",
           "path": "id/development/PluginSDK2-Xaml"
         },
         "symposium1": {
@@ -1204,44 +1388,90 @@ export const catalogTrees = {
           "title": "参加しませんか",
           "path": "jp/development/join"
         },
+        "maintainers": {
+          "title": "メンテナー ガイド",
+          "path": "jp/development/maintainers",
+          "children": {
+            "aot-readiness": {
+              "title": "アプリをビルドして発行する",
+              "path": "jp/development/maintainers/aot-readiness"
+            },
+            "appinstaller-release": {
+              "title": "リリース チャネルとアプリ更新",
+              "path": "jp/development/maintainers/appinstaller-release"
+            },
+            "bundled-images": {
+              "title": "画像スナップショットを同梱する",
+              "path": "jp/development/maintainers/bundled-images"
+            },
+            "database-aot": {
+              "title": "データベース スキーマと事前コンパイル クエリ",
+              "path": "jp/development/maintainers/database-aot"
+            },
+            "image-loading": {
+              "title": "画像キャッシュと読み込み",
+              "path": "jp/development/maintainers/image-loading"
+            },
+            "index": {
+              "title": "メンテナー ガイド",
+              "path": "jp/development/maintainers"
+            },
+            "proto-metadata": {
+              "title": "メタデータ サービスとバイナリ バンドル",
+              "path": "jp/development/maintainers/proto-metadata"
+            },
+            "unpackaged-startup": {
+              "title": "非パッケージ アプリのログオン起動",
+              "path": "jp/development/maintainers/unpackaged-startup"
+            },
+            "window-hosting": {
+              "title": "ウィンドウ ホストとライフサイクル",
+              "path": "jp/development/maintainers/window-hosting"
+            }
+          }
+        },
         "platform": {
           "title": "Snap Hutao オープン プラットフォーム",
           "path": "jp/development/platform"
         },
         "PluginSDK2-API": {
-          "title": "SDK 2.0 API リファレンス",
+          "title": "API リファレンス",
           "path": "jp/development/PluginSDK2-API"
         },
         "PluginSDK2-Architecture": {
-          "title": "SDK 2.0 アーキテクチャと開発モデル",
+          "title": "プラグインのアーキテクチャ",
           "path": "jp/development/PluginSDK2-Architecture"
         },
         "PluginSDK2-Authoring": {
-          "title": "SDK 2.0: C# First business service の Authoring（Native AOT 優先）",
+          "title": "ホスト サービスを定義する",
           "path": "jp/development/PluginSDK2-Authoring"
         },
+        "PluginSDK2-Cookbook": {
+          "title": "プラグインに機能を追加する",
+          "path": "jp/development/PluginSDK2-Cookbook"
+        },
         "PluginSDK2-EngineeringNotes": {
-          "title": "SDK 2.0 Engineering Notes",
+          "title": "トラブルシューティング",
           "path": "jp/development/PluginSDK2-EngineeringNotes"
         },
         "PluginSDK2-GettingStarted": {
-          "title": "Snap Hutao Plugin SDK 2.0: はじめに",
+          "title": "最初のプラグインを作成する",
           "path": "jp/development/PluginSDK2-GettingStarted"
         },
         "PluginSDK2-Migration": {
-          "title": "Plugin SDK 1.0 から 2.0 への移行",
+          "title": "SDK 1.x から移行する",
           "path": "jp/development/PluginSDK2-Migration"
         },
         "PluginSDK2-Packages": {
-          "title": "SDK 2.0 package format と host runtime の動作",
+          "title": "プラグイン パッケージ形式",
           "path": "jp/development/PluginSDK2-Packages"
         },
         "PluginSDK2-Testing": {
-          "title": "SDK 2.0 検証、トラブルシューティング、v1 移行",
+          "title": "プラグインをビルドしてテストする",
           "path": "jp/development/PluginSDK2-Testing"
         },
         "PluginSDK2-Xaml": {
-          "title": "Plugin XAML 開発ガイド: loose XAML、Binding、XBF、PRI",
+          "title": "XAML ページを開発する",
           "path": "jp/development/PluginSDK2-Xaml"
         },
         "symposium1": {
@@ -1484,44 +1714,90 @@ export const catalogTrees = {
           "title": "加入我們",
           "path": "tw/development/join"
         },
+        "maintainers": {
+          "title": "維護者指南",
+          "path": "tw/development/maintainers",
+          "children": {
+            "aot-readiness": {
+              "title": "建置與發佈應用程式",
+              "path": "tw/development/maintainers/aot-readiness"
+            },
+            "appinstaller-release": {
+              "title": "發佈管道與應用程式更新",
+              "path": "tw/development/maintainers/appinstaller-release"
+            },
+            "bundled-images": {
+              "title": "將圖片快照加入安裝套件",
+              "path": "tw/development/maintainers/bundled-images"
+            },
+            "database-aot": {
+              "title": "維護資料庫結構與預先編譯查詢",
+              "path": "tw/development/maintainers/database-aot"
+            },
+            "image-loading": {
+              "title": "圖片快取與載入流程",
+              "path": "tw/development/maintainers/image-loading"
+            },
+            "index": {
+              "title": "維護者指南",
+              "path": "tw/development/maintainers"
+            },
+            "proto-metadata": {
+              "title": "中繼資料服務與二進位資源套件",
+              "path": "tw/development/maintainers/proto-metadata"
+            },
+            "unpackaged-startup": {
+              "title": "非封裝應用程式的登入啟動",
+              "path": "tw/development/maintainers/unpackaged-startup"
+            },
+            "window-hosting": {
+              "title": "視窗主機和生命週期",
+              "path": "tw/development/maintainers/window-hosting"
+            }
+          }
+        },
         "platform": {
           "title": "胡桃開放平臺",
           "path": "tw/development/platform"
         },
         "PluginSDK2-API": {
-          "title": "SDK 2.0 API 參考",
+          "title": "API 參考",
           "path": "tw/development/PluginSDK2-API"
         },
         "PluginSDK2-Architecture": {
-          "title": "SDK 2.0 架構與開發模型",
+          "title": "外掛程式架構",
           "path": "tw/development/PluginSDK2-Architecture"
         },
         "PluginSDK2-Authoring": {
-          "title": "SDK 2.0：C# First 業務服務 Authoring（優先支援 Native AOT）",
+          "title": "定義主機服務",
           "path": "tw/development/PluginSDK2-Authoring"
         },
+        "PluginSDK2-Cookbook": {
+          "title": "新增外掛程式功能",
+          "path": "tw/development/PluginSDK2-Cookbook"
+        },
         "PluginSDK2-EngineeringNotes": {
-          "title": "SDK 2.0 工程筆記（Engineering Notes）",
+          "title": "疑難排解",
           "path": "tw/development/PluginSDK2-EngineeringNotes"
         },
         "PluginSDK2-GettingStarted": {
-          "title": "Snap Hutao Plugin SDK 2.0：快速入門",
+          "title": "建立第一個外掛程式",
           "path": "tw/development/PluginSDK2-GettingStarted"
         },
         "PluginSDK2-Migration": {
-          "title": "從 Plugin SDK 1.0 遷移至 2.0",
+          "title": "從 SDK 1.x 移轉",
           "path": "tw/development/PluginSDK2-Migration"
         },
         "PluginSDK2-Packages": {
-          "title": "SDK 2.0 套件格式與主機執行行為",
+          "title": "外掛程式套件格式",
           "path": "tw/development/PluginSDK2-Packages"
         },
         "PluginSDK2-Testing": {
-          "title": "SDK 2.0 驗收、疑難排解與 v1 遷移",
+          "title": "建置和測試外掛程式",
           "path": "tw/development/PluginSDK2-Testing"
         },
         "PluginSDK2-Xaml": {
-          "title": "外掛 XAML 開發指南：loose XAML、Binding、XBF 與 PRI",
+          "title": "開發 XAML 頁面",
           "path": "tw/development/PluginSDK2-Xaml"
         },
         "symposium1": {
