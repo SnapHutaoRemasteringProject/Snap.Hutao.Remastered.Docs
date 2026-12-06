@@ -3,6 +3,7 @@ import DefaultTheme from 'vitepress/theme'
 import { useData, useRoute } from 'vitepress'
 import { nextTick, provide, onMounted, watch } from 'vue'
 import mediumZoom from 'medium-zoom'
+import HeroSponsors from '../components/HeroSponsors.vue'
 
 const { isDark } = useData()
 const route = useRoute()
@@ -28,7 +29,7 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
 })
 
 const initZoom = () => {
-  mediumZoom('.main img', { background: 'var(--vp-c-bg)' });
+  mediumZoom('.VPDoc .main img', { background: 'var(--vp-c-bg)' });
 }
 
 // 自动重定向逻辑：处理不带语言前缀的旧链接（含 .html）
@@ -96,7 +97,11 @@ watch(
 </script>
 
 <template>
-  <DefaultTheme.Layout />
+  <DefaultTheme.Layout>
+    <template #home-hero-actions-after>
+      <HeroSponsors v-if="route.path !== '/'" />
+    </template>
+  </DefaultTheme.Layout>
 </template>
 
 <style>
