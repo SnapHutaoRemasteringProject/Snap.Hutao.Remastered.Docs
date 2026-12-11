@@ -569,7 +569,7 @@ export default defineConfig({
             { icon: 'github', link: 'https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered' },
         ],
         footer: {
-            message: '使用 <a href="https://vitepress.dev/" target="_blank">VitePress</a> 构建 | 以开源社区力量为原神 PC 端玩家提供极致的游戏体验',
+            message: '使用 <a href="https://vitepress.dev/" target="_blank">VitePress</a> 构建 | 以开源社区力量为原神 PC 端玩家提供极致的游戏体验<br>This site is powered by <a href="https://www.netlify.com/" target="_blank" rel="noopener noreferrer">Netlify</a>',
             copyright: `版权所有 © 2023-${new Date().getFullYear()} DGP-Studio with 2025-${new Date().getFullYear()} Millennium-Science-Technology-R-D-Institute with 2025-${new Date().getFullYear()} SnapHutao Remastering Project` ,
         },
         editLink: {
