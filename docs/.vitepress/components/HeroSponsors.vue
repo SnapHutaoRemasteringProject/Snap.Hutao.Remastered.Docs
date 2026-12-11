@@ -25,6 +25,16 @@ const sponsors = [
     icon: "/svg/netlify-icon.svg",
     url: "https://www.netlify.com/",
   },
+  {
+    name: "SignPath",
+    icon: "/svg/signpath-icon.png",
+    url: "https://signpath.io/",
+  },
+  {
+    name: "Greptile",
+    icon: "/svg/greptile-icon.svg",
+    url: "https://www.greptile.com/",
+  },
 ];
 
 const route = useRoute();
@@ -102,6 +112,7 @@ const label = computed(() => labels[locale.value]);
 .hero-sponsor img {
   width: 20px;
   height: 20px;
+  object-fit: contain;
   pointer-events: none;
 }
 </style>
