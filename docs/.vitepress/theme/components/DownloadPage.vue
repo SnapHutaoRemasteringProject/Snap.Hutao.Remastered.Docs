@@ -92,7 +92,7 @@
           </div>
           <div class="info-item hash-item">
             <span class="info-label">SHA256</span>
-            <span class="info-value hash-value">{{ data.validation }}</span>
+            <span class="info-value hash-value">{{ data.validation || data.sha256 }}</span>
             <button class="copy-btn" @click="copyHash" :title="t('copy')">
               <svg v-if="!copied" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                 <rect x="9" y="9" width="13" height="13" rx="2"/>
@@ -114,9 +114,9 @@
             v-for="mirror in data.mirrors"
             :key="mirror.mirror_name"
             :href="mirror.url"
-            :class="['mirror-btn', mirror.mirror_type === 'Direct' ? 'primary' : 'secondary']"
-            :target="mirror.mirror_type === 'Browser' ? '_blank' : '_self'"
-            @click="handleMirrorClick(mirror)"
+            :class="['mirror-btn', isDirect(mirror) ? 'primary' : 'secondary']"
+            :target="isBrowser(mirror) ? '_blank' : '_self'"
+            @click="handleMirrorClick($event, mirror)"
           >
             <span class="mirror-icon">
               <svg v-if="mirror.mirror_name === 'R2'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -130,7 +130,7 @@
             </span>
             <span class="mirror-text">
               <span class="mirror-name">{{ mirror.mirror_name }}</span>
-              <span class="mirror-type">{{ mirror.mirror_type === 'Direct' ? t('direct_download') : t('browser') }}</span>
+              <span class="mirror-type">{{ isDirect(mirror) ? t('direct_download') : t('browser') }}</span>
             </span>
             <span class="mirror-arrow">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -157,7 +157,9 @@ interface Mirror {
 interface ApiResponse {
   data: {
     version: string
-    validation: string
+    validation?: string
+    sha256?: string
+    file_name?: string
     mirrors: Mirror[]
   }
 }
@@ -169,6 +171,21 @@ const data = ref<ApiResponse['data'] | null>(null)
 const countdown = ref(5)
 const copied = ref(false)
 let timer: ReturnType<typeof setInterval> | null = null
+
+const hash = computed(() => data.value?.validation || data.value?.sha256 || '')
+
+// The API returns mirror_type in lowercase ("direct" / "browser"), but be tolerant of casing.
+function normalizeType(type?: string): string {
+  return (type || '').trim().toLowerCase()
+}
+
+function isDirect(mirror: Mirror): boolean {
+  return normalizeType(mirror.mirror_type) === 'direct'
+}
+
+function isBrowser(mirror: Mirror): boolean {
+  return normalizeType(mirror.mirror_type) === 'browser'
+}
 
 // Locale detection
 const locale = computed(() => {
@@ -325,15 +342,16 @@ function getApiUrl(): string {
 // Direct download URL (R2 mirror)
 const directUrl = computed(() => {
   if (!data.value) return '#'
-  const direct = data.value.mirrors.find(m => m.mirror_type === 'Direct')
+  const direct = data.value.mirrors?.find(m => isDirect(m))
   return direct?.url || '#'
 })
 
 // Extract file name from download URL
 const fileName = computed(() => {
+  if (data.value?.file_name) return data.value.file_name
   const url = directUrl.value
   if (!url || url === '#') return ''
-  return url.split('/').pop() || ''
+  return decodeURIComponent(url.split('/').pop() || '')
 })
 
 // Fetch data
@@ -344,11 +362,13 @@ async function fetchData() {
 
   try {
     const url = getApiUrl()
-    const response = await fetch(url)
+    const response = await fetch(url, { cache: 'no-store' })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const json: ApiResponse = await response.json()
-    if (!json.data) throw new Error('Invalid response')
-    data.value = json.data
+    if (!json || !json.data) throw new Error('Invalid response')
+    const mirrors = Array.isArray(json.data.mirrors) ? json.data.mirrors : []
+    if (mirrors.length === 0) throw new Error('No download mirrors available')
+    data.value = { ...json.data, mirrors }
     startCountdown()
   } catch (e: any) {
     error.value = e.message || 'Unknown error'
@@ -372,9 +392,17 @@ function startCountdown() {
 
 // Trigger download
 function triggerDownload() {
-  if (directUrl.value && directUrl.value !== '#') {
-    window.location.href = directUrl.value
-  }
+  const url = directUrl.value
+  if (!url || url === '#') return
+  // Use a temporary anchor so the navigation is treated the same way as a user click
+  // and does not replace the current page in the history.
+  const link = document.createElement('a')
+  link.href = url
+  link.rel = 'noopener noreferrer'
+  link.style.display = 'none'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
 }
 
 function startDownload() {
@@ -386,23 +414,27 @@ function startDownload() {
   triggerDownload()
 }
 
-function handleMirrorClick(mirror: Mirror) {
-  if (mirror.mirror_type === 'Direct') {
+function handleMirrorClick(event: MouseEvent, mirror: Mirror) {
+  if (isDirect(mirror)) {
+    // The anchor already points at the direct URL, but prevent the default navigation
+    // so the download is triggered exactly once by startDownload().
+    event.preventDefault()
     startDownload()
   }
 }
 
 // Copy hash
 async function copyHash() {
-  if (!data.value) return
+  const value = hash.value
+  if (!value) return
   try {
-    await navigator.clipboard.writeText(data.value.validation)
+    await navigator.clipboard.writeText(value)
     copied.value = true
     setTimeout(() => { copied.value = false }, 2000)
   } catch {
     // Fallback
     const ta = document.createElement('textarea')
-    ta.value = data.value.validation
+    ta.value = value
     document.body.appendChild(ta)
     ta.select()
     document.execCommand('copy')
